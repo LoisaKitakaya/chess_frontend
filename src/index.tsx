@@ -14,11 +14,15 @@ if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
 
 import App from "./App";
 import Home from "./routes/home";
+import Login from "./routes/login";
+import SignUp from "./routes/signup";
 
 render(
   () => (
     <Router root={App}>
       <Route path="/" component={Home} />
+      <Route path="/auth/signin" component={Login} />
+      <Route path="/auth/signup" component={SignUp} />
     </Router>
   ),
   root!

@@ -1,3 +1,4 @@
+import { useNavigate } from "@solidjs/router";
 import { createStore } from "solid-js/store";
 
 const [auth, setAuth] = createStore({
@@ -23,4 +24,12 @@ const logout = () => {
   });
 };
 
-export { auth, login, logout };
+const checkIfIsAuthenticated = () => {
+  const navigate = useNavigate();
+
+  if (!auth.isAuthenticated) {
+    navigate("/auth/signin");
+  }
+}
+
+export { auth, login, logout, checkIfIsAuthenticated };
