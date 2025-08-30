@@ -1,5 +1,6 @@
 /* @refresh reload */
 import { render } from "solid-js/web";
+import { MetaProvider } from "@solidjs/meta";
 import { Route, Router } from "@solidjs/router";
 
 import "./index.css";
@@ -19,11 +20,13 @@ import SignUp from "./routes/signup";
 
 render(
   () => (
-    <Router root={App}>
-      <Route path="/" component={Home} />
-      <Route path="/auth/signin" component={Login} />
-      <Route path="/auth/signup" component={SignUp} />
-    </Router>
+    <MetaProvider>
+      <Router root={App}>
+        <Route path="/" component={Home} />
+        <Route path="/auth/signin" component={Login} />
+        <Route path="/auth/signup" component={SignUp} />
+      </Router>
+    </MetaProvider>
   ),
   root!
 );

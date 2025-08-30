@@ -1,6 +1,10 @@
+import SEO from "../lib/components/seo";
+
 function Home() {
   return (
     <>
+      <SEO title="HOME" />
+
       <section class="hero min-h-screen">
         <div class="hero-content text-center">
           <div class="max-w-md">

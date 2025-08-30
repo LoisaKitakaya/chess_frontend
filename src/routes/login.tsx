@@ -1,9 +1,10 @@
 import toast from "solid-toast";
+import SEO from "../lib/components/seo";
 import { client } from "../lib/api/client";
 import { useNavigate } from "@solidjs/router";
+import { login } from "../lib/store/authStore";
 import { LOGIN_USER } from "../lib/api/mutations";
 import { createSignal, Match, Switch } from "solid-js";
-import { login } from "../lib/store/authStore";
 
 const Login = () => {
   const [username, setUsername] = createSignal("");
@@ -62,6 +63,8 @@ const Login = () => {
 
   return (
     <>
+      <SEO title="SIGN IN" />
+
       <div class="hero min-h-screen">
         <div class="hero-content flex-col lg:flex-row-reverse">
           <div class="card bg-base-100 w-full max-w-sm shrink-0 shadow-2xl">
@@ -91,7 +94,7 @@ const Login = () => {
                       Create new account
                     </a>
                   </div>
-                  <button type="submit" class="btn btn-neutral mt-4">
+                  <button type="submit" class="btn btn-success mt-4">
                     <Switch>
                       <Match when={loading() === true}>
                         <span class="loading loading-bars loading-md"></span>
