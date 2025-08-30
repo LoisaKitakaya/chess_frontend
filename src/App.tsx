@@ -1,5 +1,4 @@
-import { auth } from "./lib/store/authStore";
-import { useNavigate } from "@solidjs/router";
+import { Toaster } from "solid-toast";
 import { theme } from "./lib/store/themeStore";
 import PageLayout from "./lib/components/layout";
 import { JSX, onMount, type Component } from "solid-js";
@@ -7,17 +6,13 @@ import { JSX, onMount, type Component } from "solid-js";
 const App: Component<{ children?: JSX.Element }> = (props) => {
   onMount(() => {
     document.documentElement.setAttribute("data-theme", theme.activeTheme);
-
-    const navigate = useNavigate();
-
-    if (!auth.isAuthenticated) {
-      navigate("/auth/login");
-    }
   });
 
   return (
     <>
       <PageLayout>{props.children}</PageLayout>
+
+      <Toaster position="top-right" />
     </>
   );
 };

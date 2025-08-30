@@ -1,8 +1,12 @@
-import { JSX, Match, Switch, type Component } from "solid-js";
+import { createEffect, JSX, Match, Switch, type Component } from "solid-js";
 import AppThemes from "./themes";
-import { auth } from "../store/authStore";
+import { auth, logout } from "../store/authStore";
 
 const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
+  createEffect(() => {
+    console.log(auth.isAuthenticated, auth.token);
+  });
+
   return (
     <>
       <div class="drawer lg:drawer-open">
@@ -22,54 +26,56 @@ const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
             aria-label="close sidebar"
             class="drawer-overlay"
           ></label>
-          <div class="bg-base-200 text-base-content min-h-full w-56 flex flex-col justify-between items-start">
+          <div class="bg-base-300 text-base-content min-h-full w-48 flex flex-col justify-between items-start">
             <div class="w-full">
               <ul class="menu p-4 w-full">
                 <li>
-                  <h2 class="menu-title">Play</h2>
-                  <ul>
-                    <li>
-                      <a class="btn btn-sm btn-accent" href="/game/pvp">
-                        PvP Game
-                      </a>
-                    </li>
-                    <br />
-                    <li>
-                      <a class="btn btn-sm btn-info" href="/game/pvai">
-                        Play vs AI
-                      </a>
-                    </li>
-                    <br />
-                    <li>
-                      <a
-                        class="btn btn-sm btn-secondary"
-                        href="/game/leaderboard"
-                      >
-                        Leaderboard
-                      </a>
-                    </li>
-                    <br />
-                    <Switch>
-                      <Match when={auth.isAuthenticated === false}>
-                        <li>
-                          <a class="btn btn-sm btn-warning" href="/auth/signin">
-                            Sign In
-                          </a>
-                        </li>
-                      </Match>
-                      <Match when={auth.isAuthenticated === true}>
-                        <li>
-                          <a
-                            class="btn btn-sm btn-success"
-                            href="/auth/profile"
-                          >
-                            Profile
-                          </a>
-                        </li>
-                      </Match>
-                    </Switch>
-                  </ul>
+                  <a class="btn btn-sm btn-neutral" href="/">
+                    Home
+                  </a>
                 </li>
+                <br />
+                <li>
+                  <a class="btn btn-sm btn-accent" href="/game/pvp">
+                    PvP Game
+                  </a>
+                </li>
+                <br />
+                <li>
+                  <a class="btn btn-sm btn-info" href="/game/pvai">
+                    Play vs AI
+                  </a>
+                </li>
+                <br />
+                <li>
+                  <a class="btn btn-sm btn-secondary" href="/game/leaderboard">
+                    Leaderboard
+                  </a>
+                </li>
+                <Switch>
+                  <Match when={auth.isAuthenticated === false}>
+                    <div class="divider"></div>
+                    <li>
+                      <a class="btn btn-sm btn-warning" href="/auth/signin">
+                        Sign In
+                      </a>
+                    </li>
+                  </Match>
+                  <Match when={auth.isAuthenticated === true}>
+                    <br />
+                    <li>
+                      <a class="btn btn-sm btn-success" href="/auth/profile">
+                        Profile
+                      </a>
+                    </li>
+                    <div class="divider"></div>
+                    <li>
+                      <button class="btn btn-sm btn-error" onClick={logout}>
+                        Log Out
+                      </button>
+                    </li>
+                  </Match>
+                </Switch>
               </ul>
             </div>
 
