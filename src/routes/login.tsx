@@ -50,7 +50,7 @@ const Login = () => {
         }
       }
     } catch (error) {
-      console.log(
+      toast.error(
         error.message || "Could not complete request. Something went wrong!"
       );
     } finally {
@@ -67,7 +67,7 @@ const Login = () => {
 
       <div class="hero min-h-screen">
         <div class="hero-content flex-col lg:flex-row-reverse">
-          <div class="card bg-base-100 w-full max-w-sm shrink-0 shadow-2xl">
+          <div class="card bg-base-200 w-full max-w-sm shrink-0 shadow-2xl">
             <div class="card-body">
               <form onSubmit={handleSubmit}>
                 <fieldset class="fieldset">

@@ -1,17 +1,13 @@
-import { createEffect, JSX, Match, Switch, type Component } from "solid-js";
 import AppThemes from "./themes";
 import { auth, logout } from "../store/authStore";
+import { JSX, Match, Switch, type Component } from "solid-js";
 
 const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
-  createEffect(() => {
-    console.log(auth.isAuthenticated, auth.token);
-  });
-
   return (
     <>
       <div class="drawer lg:drawer-open">
         <input id="my-drawer-2" type="checkbox" class="drawer-toggle" />
-        <div class="drawer-content flex flex-col items-center justify-center">
+        <div class="drawer-content">
           {props.children}
           <label
             for="my-drawer-2"
