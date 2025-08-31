@@ -1,0 +1,114 @@
+import { useParams } from "@solidjs/router";
+import SEO from "../lib/components/seo";
+import { createEffect, createSignal, Match, Switch } from "solid-js";
+import LoadingComponent from "../lib/components/loading";
+import { client2 } from "../lib/api/client";
+import { USER_PROFILE } from "../lib/api/queries";
+import { checkIfIsAuthenticated } from "../lib/store/authStore";
+
+const Player = () => {
+  const [data, setData] = createSignal(null);
+  const [loading, setLoading] = createSignal(false);
+
+  const params = useParams();
+
+  const fetchData = async () => {
+    setLoading(true);
+
+    const variables = {
+      id: params.id,
+    };
+
+    try {
+      const res = await client2.request(USER_PROFILE, variables);
+
+      // @ts-ignore
+      if (res.user) {
+        // @ts-ignore
+        setData(res.user);
+      }
+    } catch (error) {
+      console.error(
+        error.message || "Could not complete request. Something went wrong!"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  createEffect(() => {
+    checkIfIsAuthenticated();
+    fetchData();
+  });
+
+  return (
+    <>
+      <SEO title={`${params.id}`} />
+
+      <div>
+        <Switch>
+          <Match when={loading() === true}>
+            <LoadingComponent />
+          </Match>
+          <Match when={loading() === false && data()}>
+            <div class="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
+              <div class="w-full max-w-3/4">
+                <div class="card bg-base-200 shadow-xl rounded-2xl">
+                  <div class="card-body">
+                    <div class="flex items-center gap-4">
+                      <div class="avatar">
+                        <div class="w-24 rounded-full">
+                          <img
+                            src={`https://ui-avatars.com/api/?name=${
+                              data().username
+                            }&background=random`}
+                            alt="User Avatar"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="flex-grow">
+                        <h2 class="card-title">{data().username}</h2>
+                        <p class="text-lg font-semibold">Rank: {data().rank}</p>
+                        <p class="text-xs font-thin text-gray-500">
+                          ID: {data().id}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* DaisyUI Stats Component */}
+                    <div class="stats mt-4">
+                      <div class="stat">
+                        <div class="stat-title">Wins</div>
+                        <div class="stat-value text-success">{data().wins}</div>
+                      </div>
+
+                      <div class="stat">
+                        <div class="stat-title">Draws</div>
+                        <div class="stat-value">{data().draws}</div>
+                      </div>
+
+                      <div class="stat">
+                        <div class="stat-title">Losses</div>
+                        <div class="stat-value text-error">{data().losses}</div>
+                      </div>
+                    </div>
+
+                    {/* ELO Rating */}
+                    <div class="mt-4">
+                      <div class="badge badge-primary badge-lg">
+                        ELO Rating: {data().elo}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Match>
+        </Switch>
+      </div>
+    </>
+  );
+};
+
+export default Player;

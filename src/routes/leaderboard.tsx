@@ -1,0 +1,122 @@
+import SEO from "../lib/components/seo";
+import { client2 } from "../lib/api/client";
+import { LEADERBOARD } from "../lib/api/queries";
+import { createEffect, createSignal, For, Match, Switch } from "solid-js";
+import LoadingComponent from "../lib/components/loading";
+
+const Leaderboard = () => {
+  const [data, setData] = createSignal([]);
+  const [loading, setLoading] = createSignal(false);
+
+  const fetchData = async () => {
+    setLoading(true);
+
+    try {
+      const res = await client2.request(LEADERBOARD);
+
+      // @ts-ignore
+      if (res.users) {
+        // @ts-ignore
+        setData(res.users);
+      }
+    } catch (error) {
+      console.error(
+        error.message || "Could not complete request. Something went wrong!"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  createEffect(() => {
+    fetchData();
+  });
+  return (
+    <>
+      <SEO title="Leaderboard" />
+
+      <Switch>
+        <Match when={loading() === true}>
+          <LoadingComponent />
+        </Match>
+        <Match when={loading() === false && data()}>
+          <div class="p-4">
+            <div class="mb-4 flex gap-2 items-end justify-center">
+              <img
+                width="48"
+                height="48"
+                src="https://img.icons8.com/deco-color/96/leaderboard.png"
+                alt="leaderboard"
+              />
+
+              <div class="pb-0.5">
+                <p class="text-3xl font-semibold">Leaderboard</p>
+              </div>
+            </div>
+
+            <div class="card bg-base-200 w-full shadow-xl rounded-2xl">
+              <div class="card-body">
+                <div class="overflow-x-auto">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Player</th>
+                        <th>Elo Rating</th>
+                        <th>Wins</th>
+                        <th>Draws</th>
+                        <th>Losses</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <For each={data()}>
+                        {(item, index) => (
+                          <tr>
+                            <th>{index() + 1}</th>
+                            <td>
+                              <div class="flex items-center gap-3">
+                                <div class="avatar">
+                                  <div class="mask mask-squircle h-12 w-12">
+                                    <img
+                                      src={`https://ui-avatars.com/api/?name=${item.username}&background=random`}
+                                      alt="Avatar Tailwind CSS Component"
+                                    />
+                                  </div>
+                                </div>
+                                <div>
+                                  <div class="font-bold">{item.username}</div>
+                                  <div class="text-sm opacity-50">
+                                    {item.rank}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td>{item.elo.toLocaleString("en-US")}</td>
+                            <td>{item.wins}</td>
+                            <td>{item.draws}</td>
+                            <td>{item.losses}</td>
+                            <th>
+                              <a
+                                class="btn btn-sm btn-ghost"
+                                href={`/game/player/${item.id}`}
+                              >
+                                View ➡
+                              </a>
+                            </th>
+                          </tr>
+                        )}
+                      </For>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Match>
+      </Switch>
+    </>
+  );
+};
+
+export default Leaderboard;

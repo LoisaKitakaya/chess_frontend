@@ -18,6 +18,8 @@ import Home from "./routes/home";
 import Login from "./routes/login";
 import SignUp from "./routes/signup";
 import Profile from "./routes/profile";
+import Leaderboard from "./routes/leaderboard";
+import Player from "./routes/player";
 
 render(
   () => (
@@ -27,6 +29,8 @@ render(
         <Route path="/auth/signin" component={Login} />
         <Route path="/auth/signup" component={SignUp} />
         <Route path="/auth/profile" component={Profile} />
+        <Route path="/game/leaderboard" component={Leaderboard} />
+        <Route path="/game/player/:id" component={Player} />
       </Router>
     </MetaProvider>
   ),

@@ -5,6 +5,7 @@ import { MY_PROFILE } from "../lib/api/queries";
 import { createEffect, createSignal } from "solid-js";
 import { checkIfIsAuthenticated } from "../lib/store/authStore";
 import SEO from "../lib/components/seo";
+import LoadingComponent from "../lib/components/loading";
 
 const Profile = () => {
   const [data, setData] = createSignal(null);
@@ -42,15 +43,12 @@ const Profile = () => {
       <div>
         <Switch>
           <Match when={loading() === true}>
-            <div class="flex flex-col justify-center items-center min-h-full m-auto">
-              <span class="loading loading-bars loading-xl"></span>
-              {/* <span class="text-center text-xs font-semibold">Loading...</span> */}
-            </div>
+            <LoadingComponent />
           </Match>
           <Match when={loading() === false && data()}>
             <div class="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
               <div class="w-full max-w-3/4">
-                <div class="card bg-base-200 shadow-xl">
+                <div class="card bg-base-200 shadow-xl rounded-2xl">
                   <div class="card-body">
                     <div class="flex items-center gap-4">
                       <div class="avatar">

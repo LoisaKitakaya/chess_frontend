@@ -13,3 +13,31 @@ export const MY_PROFILE = gql`
     }
   }
 `;
+
+export const LEADERBOARD = gql`
+  query fetchAllUsers {
+    users {
+      id
+      username
+      wins
+      draws
+      losses
+      elo
+      rank
+    }
+  }
+`;
+
+export const USER_PROFILE = gql`
+  query fetchUser($id: ID!) {
+    user(id: $id) {
+      id
+      username
+      wins
+      draws
+      losses
+      elo
+      rank
+    }
+  }
+`;
