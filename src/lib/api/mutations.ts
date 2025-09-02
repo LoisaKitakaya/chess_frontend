@@ -27,3 +27,13 @@ export const LOGIN_USER = gql`
     }
   }
 `;
+
+export const CREATE_NEW_GAME = gql`
+  mutation createGame($player_2_id: ID, $is_ai: Boolean, $variant: String!) {
+    createGame(player_2_id: $player_2_id, is_ai: $is_ai, variant: $variant) {
+      success
+      message
+      id
+    }
+  }
+`;

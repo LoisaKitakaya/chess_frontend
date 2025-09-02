@@ -22,6 +22,8 @@ const logout = () => {
     token: null,
     isAuthenticated: false,
   });
+
+  document.location.reload();
 };
 
 const checkIfIsAuthenticated = () => {
@@ -30,6 +32,6 @@ const checkIfIsAuthenticated = () => {
   if (!auth.isAuthenticated) {
     navigate("/auth/signin");
   }
-}
+};
 
 export { auth, login, logout, checkIfIsAuthenticated };

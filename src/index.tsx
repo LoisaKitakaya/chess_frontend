@@ -20,6 +20,9 @@ import SignUp from "./routes/signup";
 import Profile from "./routes/profile";
 import Leaderboard from "./routes/leaderboard";
 import Player from "./routes/player";
+import PVPLobby from "./routes/pvp_lobby";
+import ComputerLobby from "./routes/computer_lobby";
+import MatchHistory from "./routes/match_history";
 
 render(
   () => (
@@ -30,7 +33,10 @@ render(
         <Route path="/auth/signup" component={SignUp} />
         <Route path="/auth/profile" component={Profile} />
         <Route path="/game/leaderboard" component={Leaderboard} />
+        <Route path="/game/history" component={MatchHistory} />
         <Route path="/game/player/:id" component={Player} />
+        <Route path="/game/pvp" component={PVPLobby} />
+        <Route path="/game/pvai" component={ComputerLobby} />
       </Router>
     </MetaProvider>
   ),

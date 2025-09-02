@@ -16,10 +16,10 @@ function Home() {
             </p>
             <div class="flex justify-center space-x-4">
               <a href="/game/pvp" class="btn btn-primary">
-                Play PvP
+                Play PvP ⚔️
               </a>
               <a href="/game/pvai" class="btn btn-secondary">
-                Play vs AI
+                Play vs AI 🤖
               </a>
             </div>
           </div>

@@ -26,26 +26,32 @@ const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
             <div class="w-full">
               <ul class="menu p-4 w-full">
                 <li>
-                  <a class="btn btn-sm btn-neutral" href="/">
-                    Home
+                  <a class="btn btn-sm btn-info" href="/">
+                    Home 🏠
                   </a>
                 </li>
                 <br />
                 <li>
-                  <a class="btn btn-sm btn-accent" href="/game/pvp">
-                    PvP Game
+                  <a class="btn btn-sm btn-primary" href="/game/pvp">
+                    PvP Game ⚔️
                   </a>
                 </li>
                 <br />
                 <li>
-                  <a class="btn btn-sm btn-info" href="/game/pvai">
-                    Play vs AI
+                  <a class="btn btn-sm btn-primary" href="/game/pvai">
+                    Play vs AI 🤖
                   </a>
                 </li>
                 <br />
                 <li>
                   <a class="btn btn-sm btn-secondary" href="/game/leaderboard">
-                    Leaderboard
+                    Leaderboard 🗿
+                  </a>
+                </li>
+                <br />
+                <li>
+                  <a class="btn btn-sm btn-secondary" href="/game/history">
+                    Match History 📜
                   </a>
                 </li>
                 <Switch>
@@ -53,7 +59,7 @@ const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
                     <div class="divider"></div>
                     <li>
                       <a class="btn btn-sm btn-warning" href="/auth/signin">
-                        Sign In
+                        Sign In 🖋
                       </a>
                     </li>
                   </Match>
@@ -61,13 +67,13 @@ const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
                     <br />
                     <li>
                       <a class="btn btn-sm btn-success" href="/auth/profile">
-                        Profile
+                        Profile 🛠
                       </a>
                     </li>
                     <div class="divider"></div>
                     <li>
                       <button class="btn btn-sm btn-error" onClick={logout}>
-                        Log Out
+                        Log Out 🧨
                       </button>
                     </li>
                   </Match>

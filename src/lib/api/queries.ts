@@ -41,3 +41,48 @@ export const USER_PROFILE = gql`
     }
   }
 `;
+
+export const ALL_ACTIVE_GAMES = gql`
+  query fetchAllActiveGames {
+    activeGames {
+      id
+      player1 {
+        id
+        username
+        rank
+      }
+      player2 {
+        id
+        username
+        rank
+      }
+      # isAi
+      variant
+      status
+      # createdAt
+    }
+  }
+`;
+
+export const ALL_ENDED_GAMES = gql`
+  query fetchAllEndedGames {
+    endedGames {
+      id
+      player1 {
+        id
+        username
+        rank
+      }
+      player2 {
+        id
+        username
+        rank
+      }
+      # isAi
+      variant
+      status
+      result
+      # createdAt
+    }
+  }
+`;
