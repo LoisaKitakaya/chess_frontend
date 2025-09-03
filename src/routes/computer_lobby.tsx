@@ -2,21 +2,45 @@ import toast from "solid-toast";
 import SEO from "../lib/components/seo";
 import { client2 } from "../lib/api/client";
 import { useNavigate } from "@solidjs/router";
-import { CREATE_NEW_GAME } from "../lib/api/mutations";
 import { markdownTutorial } from "../lib/utils/tutorial";
-import { ALL_USER_ENDED_AI_GAMES } from "../lib/api/queries";
+import MarkdownRenderer from "../lib/components/markdown";
+import { CREATE_NEW_AI_GAME } from "../lib/api/mutations";
+import { checkIfIsAuthenticated } from "../lib/store/authStore";
 import { capitalizeFirstLetter } from "../lib/utils/string_methods";
 import { createEffect, createSignal, Switch, Match, For } from "solid-js";
-import MarkdownRenderer from "../lib/components/markdown";
-import { checkIfIsAuthenticated } from "../lib/store/authStore";
+import {
+  ALL_USER_ENDED_AI_GAMES,
+  ALL_USERS_ACTIVE_AI_GAMES,
+} from "../lib/api/queries";
 
 const ComputerLobby = () => {
-  const [data, setData] = createSignal([]);
+  const [activeData, setActiveData] = createSignal([]);
+  const [inactiveData, setInactiveData] = createSignal([]);
   const [loading, setLoading] = createSignal(false);
 
   const navigate = useNavigate();
 
-  const fetchData = async () => {
+  const fetchActiveData = async () => {
+    setLoading(true);
+
+    try {
+      const res = await client2.request(ALL_USERS_ACTIVE_AI_GAMES);
+
+      // @ts-ignore
+      if (res.usersActiveAiGames) {
+        // @ts-ignore
+        setActiveData(res.usersActiveAiGames);
+      }
+    } catch (error) {
+      console.error(
+        error.message || "Could not complete request. Something went wrong!"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchInactiveData = async () => {
     setLoading(true);
 
     try {
@@ -25,7 +49,7 @@ const ComputerLobby = () => {
       // @ts-ignore
       if (res.usersEndedAiGames) {
         // @ts-ignore
-        setData(res.usersEndedAiGames);
+        setInactiveData(res.usersEndedAiGames);
       }
     } catch (error) {
       console.error(
@@ -47,20 +71,22 @@ const ComputerLobby = () => {
     };
 
     try {
-      const res = await client2.request(CREATE_NEW_GAME, variables);
+      const res = await client2.request(CREATE_NEW_AI_GAME, variables);
 
       // @ts-ignore
-      if (res.createGame.success === false) {
+      if (res.createAiGame.success === false) {
         // @ts-ignore
-        toast.error(res.createGame.message);
+        toast.error(res.createAiGame.message);
       } else {
         setLoading(false);
 
         // @ts-ignore
-        toast.success(res.createGame.message);
+        toast.success(res.createAiGame.message);
+
+        await fetchActiveData();
 
         // @ts-ignore
-        navigate(`/game/pvai/${res.createGame.id}`);
+        navigate(`/game/pvai/${res.createAiGame.id}`);
       }
     } catch (error) {
       console.error(
@@ -73,7 +99,8 @@ const ComputerLobby = () => {
 
   createEffect(() => {
     checkIfIsAuthenticated();
-    fetchData();
+    fetchActiveData();
+    fetchInactiveData();
   });
 
   return (
@@ -96,15 +123,15 @@ const ComputerLobby = () => {
 
         <div class="card bg-base-200 w-full shadow-xl rounded-2xl">
           <div class="card-body">
-            <div class="tabs tabs-lift">
+            <div class="tabs tabs-border">
               <input
                 type="radio"
                 name="my_tabs_2"
                 class="tab"
-                aria-label="vs AI Match History"
+                aria-label="vs AI Active Matches"
                 checked
               />
-              <div class="tab-content">
+              <div class="tab-content py-4">
                 <Switch>
                   <Match when={loading() === true}>
                     <div class="flex flex-col justify-center items-center mx-auto min-h-96">
@@ -113,10 +140,160 @@ const ComputerLobby = () => {
                       </div>
                     </div>
                   </Match>
-                  <Match when={loading() === false && data()}>
+                  <Match when={loading() === false && activeData()}>
                     <div>
                       <Switch>
-                        <Match when={data().length === 0}>
+                        <Match when={activeData().length === 0}>
+                          <div class="flex flex-col justify-center items-center mx-auto w-full min-h-96">
+                            <div>
+                              <p class="text-lg font-light">
+                                There is currently no active vs AI games. Create
+                                a new game now.
+                              </p>
+                            </div>
+                          </div>
+                        </Match>
+                        <Match when={activeData().length > 0}>
+                          <div class="overflow-x-auto min-h-96">
+                            <table class="table">
+                              <thead>
+                                <tr>
+                                  <th>#</th>
+                                  <th>Player 1</th>
+                                  <th>Player 2</th>
+                                  <th>Game Variant</th>
+                                  <th></th>
+                                  {/* <th></th> */}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <For each={activeData()}>
+                                  {(item, index) => (
+                                    <tr>
+                                      <th>{index() + 1}</th>
+                                      <td>
+                                        <div class="flex items-center gap-3">
+                                          <div class="avatar">
+                                            <div class="mask mask-squircle h-12 w-12">
+                                              <img
+                                                src={`https://ui-avatars.com/api/?name=${item.player1.username}&background=random`}
+                                                alt="Avatar Tailwind CSS Component"
+                                              />
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <div class="font-bold">
+                                              <a
+                                                href={`/game/player/${item.player1.id}`}
+                                                class="link"
+                                              >
+                                                {item.player1.username}
+                                              </a>
+                                            </div>
+                                            <div class="text-sm opacity-50">
+                                              {item.player1.rank}
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </td>
+                                      <td>
+                                        <div class="flex items-center gap-3">
+                                          <div class="avatar">
+                                            <div class="mask mask-squircle h-12 w-12">
+                                              <img
+                                                src="https://ui-avatars.com/api/?name=Artificial Intelligence&background=random"
+                                                alt="Avatar Tailwind CSS Component"
+                                              />
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <div class="font-bold">
+                                              Computer
+                                            </div>
+                                            <div class="text-sm opacity-50">
+                                              N/A
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </td>
+                                      <td>
+                                        <span class="font-semibold">
+                                          {capitalizeFirstLetter(
+                                            item.variant
+                                          ).toUpperCase()}
+                                        </span>
+                                      </td>
+                                      <td>
+                                        <Switch>
+                                          <Match
+                                            when={
+                                              item.player1 !== null &&
+                                              item.player2 === null &&
+                                              item.status !== "active"
+                                            }
+                                          >
+                                            <button
+                                              class="btn btn-sm btn-outline btn-success"
+                                              disabled
+                                            >
+                                              Join Game ♟️
+                                            </button>
+                                          </Match>
+                                          <Match
+                                            when={
+                                              item.player1 !== null &&
+                                              item.player2 === null &&
+                                              item.status === "active"
+                                            }
+                                          >
+                                            <a
+                                              class="btn btn-sm btn-outline btn-success"
+                                              href={`/game/pvai/${item.id}?move=join`}
+                                            >
+                                              Join Game ♟️
+                                            </a>
+                                          </Match>
+                                        </Switch>
+                                      </td>
+                                      {/* <th>
+                                          <a
+                                            class="btn btn-sm btn-warning btn-outline"
+                                            href={`/game/pvp/${item.id}?move=spectate`}
+                                          >
+                                            Watch Game 👀
+                                          </a>
+                                        </th> */}
+                                    </tr>
+                                  )}
+                                </For>
+                              </tbody>
+                            </table>
+                          </div>
+                        </Match>
+                      </Switch>
+                    </div>
+                  </Match>
+                </Switch>
+              </div>
+              <input
+                type="radio"
+                name="my_tabs_2"
+                class="tab"
+                aria-label="vs AI Match History"
+              />
+              <div class="tab-content py-4">
+                <Switch>
+                  <Match when={loading() === true}>
+                    <div class="flex flex-col justify-center items-center mx-auto min-h-96">
+                      <div class="w-1/2">
+                        <span class="loading loading-bars loading-md"></span>
+                      </div>
+                    </div>
+                  </Match>
+                  <Match when={loading() === false && inactiveData()}>
+                    <div>
+                      <Switch>
+                        <Match when={inactiveData().length === 0}>
                           <div class="flex flex-col justify-center items-center mx-auto w-full min-h-96">
                             <div>
                               <p class="text-lg font-light">
@@ -126,7 +303,7 @@ const ComputerLobby = () => {
                             </div>
                           </div>
                         </Match>
-                        <Match when={data().length > 0}>
+                        <Match when={inactiveData().length > 0}>
                           <div class="overflow-x-auto min-h-96">
                             <table class="table">
                               <thead>
@@ -140,7 +317,7 @@ const ComputerLobby = () => {
                                 </tr>
                               </thead>
                               <tbody>
-                                <For each={data()}>
+                                <For each={inactiveData()}>
                                   {(item, index) => (
                                     <tr>
                                       <th>{index() + 1}</th>
@@ -228,7 +405,7 @@ const ComputerLobby = () => {
                 class="tab"
                 aria-label="Chess Tutorial"
               />
-              <div class="tab-content px-4 py-2">
+              <div class="tab-content px-4">
                 <MarkdownRenderer markdown={markdownTutorial} />
               </div>
             </div>

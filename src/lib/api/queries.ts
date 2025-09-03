@@ -96,16 +96,13 @@ export const ALL_USERS_ACTIVE_AI_GAMES = gql`
         username
         rank
       }
+      player2 {
+        id
+        username
+        rank
+      }
       variant
       status
-      chatMessages {
-        id
-        user {
-          id
-          username
-        }
-        message
-      }
     }
   }
 `;
@@ -117,22 +114,37 @@ export const ALL_USER_ENDED_AI_GAMES = gql`
       player1 {
         id
         username
+        rank
       }
       player2 {
         id
         username
+        rank
       }
       variant
       status
       result
-      chatMessages {
+    }
+  }
+`;
+
+export const ALL_USER_ENDED_PVP_GAMES = gql`
+  query fetchUsersEndedPvpGames {
+    usersEndedPvpGames {
+      id
+      player1 {
         id
-        user {
-          id
-          username
-        }
-        message
+        username
+        rank
       }
+      player2 {
+        id
+        username
+        rank
+      }
+      variant
+      status
+      result
     }
   }
 `;

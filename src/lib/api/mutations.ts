@@ -29,9 +29,19 @@ export const LOGIN_USER = gql`
   }
 `;
 
-export const CREATE_NEW_GAME = gql`
-  mutation createGame($player_2_id: ID, $is_ai: Boolean, $variant: String!) {
-    createGame(player_2_id: $player_2_id, is_ai: $is_ai, variant: $variant) {
+export const CREATE_NEW_PVP_GAME = gql`
+  mutation createPvpGame($player_2_id: ID, $is_ai: Boolean, $variant: String!) {
+    createPvpGame(player_2_id: $player_2_id, is_ai: $is_ai, variant: $variant) {
+      success
+      message
+      id
+    }
+  }
+`;
+
+export const CREATE_NEW_AI_GAME = gql`
+  mutation createAiGame($player_2_id: ID, $is_ai: Boolean, $variant: String!) {
+    createAiGame(player_2_id: $player_2_id, is_ai: $is_ai, variant: $variant) {
       success
       message
       id

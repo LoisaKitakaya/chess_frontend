@@ -40,17 +40,15 @@ const MatchHistory = () => {
       <Switch>
         <Match when={loading() === true}>
           <div class="py-4 px-16">
-            <div class="mb-8 mt-4 flex gap-2 items-end justify-center">
-              {/* <img
-                width="48"
-                height="48"
-                src="https://img.icons8.com/external-flaticons-flat-flat-icons/64/external-history-archaeology-flaticons-flat-flat-icons.png"
-                alt="leaderboard"
-              /> */}
-
-              <div class="pb-0.5">
-                <p class="text-3xl font-semibold">Match History</p>
+            <div class="navbar bg-base-200 shadow-xl rounded-2xl px-4 mb-8 mt-4">
+              <div class="navbar-start">
+                <span class="text-3xl font-semibold">Match History 📜</span>
               </div>
+              {/* <div class="navbar-end">
+                <button onClick={showModal} class="btn btn-sm btn-accent">
+                  New Game
+                </button>
+              </div> */}
             </div>
 
             <div class="card bg-base-200 shadow-xl rounded-2xl">
@@ -67,17 +65,15 @@ const MatchHistory = () => {
         </Match>
         <Match when={loading() === false && data()}>
           <div class="py-4 px-16">
-            <div class="mb-8 mt-4 flex gap-2 items-end justify-center">
-              {/* <img
-                width="48"
-                height="48"
-                src="https://img.icons8.com/external-flaticons-flat-flat-icons/64/external-history-archaeology-flaticons-flat-flat-icons.png"
-                alt="leaderboard"
-              /> */}
-
-              <div class="pb-0.5">
-                <p class="text-3xl font-semibold">Match History</p>
+            <div class="navbar bg-base-200 shadow-xl rounded-2xl px-4 mb-8 mt-4">
+              <div class="navbar-start">
+                <span class="text-3xl font-semibold">Match History 📜</span>
               </div>
+              {/* <div class="navbar-end">
+                <button onClick={showModal} class="btn btn-sm btn-accent">
+                  New Game
+                </button>
+              </div> */}
             </div>
 
             <div class="card bg-base-200 w-full shadow-xl rounded-2xl">
