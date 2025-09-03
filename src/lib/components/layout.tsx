@@ -7,7 +7,7 @@ const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
     <>
       <div class="drawer lg:drawer-open">
         <input id="my-drawer-2" type="checkbox" class="drawer-toggle" />
-        <div class="drawer-content pb-16">
+        <div class="drawer-content">
           {props.children}
           <label
             for="my-drawer-2"
