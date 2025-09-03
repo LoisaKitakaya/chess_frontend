@@ -165,7 +165,9 @@ const MatchHistory = () => {
                                 ).toUpperCase()}
                               </span>
                             </td>
-                            <td>{item.result}</td>
+                            <td>
+                              <span class="font-semibold">{item.result}</span>
+                            </td>
                             {/* <th>
                               <a
                                 class="btn btn-sm btn-ghost"

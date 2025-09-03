@@ -125,10 +125,20 @@ const Leaderboard = () => {
                                 </div>
                               </div>
                             </td>
-                            <td>{item.elo.toLocaleString("en-US")}</td>
-                            <td>{item.wins}</td>
-                            <td>{item.draws}</td>
-                            <td>{item.losses}</td>
+                            <td>
+                              <span class="font-semibold">
+                                {item.elo.toLocaleString("en-US")}
+                              </span>
+                            </td>
+                            <td>
+                              <span class="font-semibold">{item.wins}</span>
+                            </td>
+                            <td>
+                              <span class="font-semibold">{item.draws}</span>
+                            </td>
+                            <td>
+                              <span class="font-semibold">{item.losses}</span>
+                            </td>
                             {/* <th>
                               <a
                                 class="btn btn-sm btn-ghost"

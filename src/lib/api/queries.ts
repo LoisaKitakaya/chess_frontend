@@ -86,3 +86,53 @@ export const ALL_ENDED_GAMES = gql`
     }
   }
 `;
+
+export const ALL_USERS_ACTIVE_AI_GAMES = gql`
+  query fetchUsersActiveAiGames {
+    usersActiveAiGames {
+      id
+      player1 {
+        id
+        username
+        rank
+      }
+      variant
+      status
+      chatMessages {
+        id
+        user {
+          id
+          username
+        }
+        message
+      }
+    }
+  }
+`;
+
+export const ALL_USER_ENDED_AI_GAMES = gql`
+  query fetchUsersEndedAiGames {
+    usersEndedAiGames {
+      id
+      player1 {
+        id
+        username
+      }
+      player2 {
+        id
+        username
+      }
+      variant
+      status
+      result
+      chatMessages {
+        id
+        user {
+          id
+          username
+        }
+        message
+      }
+    }
+  }
+`;

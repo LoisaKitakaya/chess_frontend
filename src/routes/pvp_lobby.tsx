@@ -5,12 +5,15 @@ import { ALL_ACTIVE_GAMES } from "../lib/api/queries";
 import { capitalizeFirstLetter } from "../lib/utils/string_methods";
 import { CREATE_NEW_GAME } from "../lib/api/mutations";
 import toast from "solid-toast";
+import { useNavigate } from "@solidjs/router";
 
 const PVPLobby = () => {
   const [data, setData] = createSignal([]);
   const [loading, setLoading] = createSignal(false);
 
   const [variant, setVariant] = createSignal("ranked");
+
+  const navigate = useNavigate();
 
   const handleChange = (e: Event, setter: any) => {
     const value = (e.target as HTMLSelectElement).value;
@@ -57,6 +60,15 @@ const PVPLobby = () => {
       } else {
         // @ts-ignore
         toast.success(res.createGame.message);
+
+        setLoading(false);
+
+        hideModal();
+
+        await fetchData();
+
+        // @ts-ignore
+        navigate(`/game/pvp/${res.createGame.id}`);
       }
     } catch (error) {
       console.error(
@@ -120,10 +132,14 @@ const PVPLobby = () => {
                 <div>
                   <Switch>
                     <Match when={data().length === 0}>
-                      <p class="text-lg font-light min-h-96">
-                        There are currently no games you can join. Try again
-                        later.
-                      </p>
+                      <div class="flex flex-col justify-center items-center mx-auto w-full min-h-96">
+                        <div>
+                          <p class="text-lg font-light">
+                            There are currently no games you can join. Try again
+                            later.
+                          </p>
+                        </div>
+                      </div>
                     </Match>
                     <Match when={data().length > 0}>
                       <div class="overflow-x-auto min-h-96">
