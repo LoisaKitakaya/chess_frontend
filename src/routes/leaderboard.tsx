@@ -38,6 +38,31 @@ const Leaderboard = () => {
 
       <Switch>
         <Match when={loading() === true}>
+          <div class="py-4 px-16">
+            <div class="mb-8 mt-4 flex gap-2 items-end justify-center">
+              {/* <img
+                width="48"
+                height="48"
+                src="https://img.icons8.com/deco-color/96/leaderboard.png"
+                alt="leaderboard"
+              /> */}
+
+              <div class="pb-0.5">
+                <p class="text-3xl font-semibold">Leaderboard</p>
+              </div>
+            </div>
+
+            <div class="card bg-base-200 shadow-xl rounded-2xl">
+              <div class="card-body">
+                <div class="flex flex-col justify-center items-center min-h-96">
+                  <span class="loading loading-bars loading-xl"></span>
+                  <span class="text-center text-xs font-semibold">
+                    Loading...
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
           <LoadingComponent />
         </Match>
         <Match when={loading() === false && data()}>

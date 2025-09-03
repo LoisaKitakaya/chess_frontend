@@ -135,7 +135,7 @@ const PVPLobby = () => {
                               <th>Player 2</th>
                               <th>Game Variant</th>
                               <th></th>
-                              <th></th>
+                              {/* <th></th> */}
                             </tr>
                           </thead>
                           <tbody>
@@ -239,14 +239,14 @@ const PVPLobby = () => {
                                       </Match>
                                     </Switch>
                                   </th>
-                                  <th>
+                                  {/* <th>
                                     <a
                                       class="btn btn-sm btn-warning btn-outline"
                                       href={`/game/pvp/${item.id}?move=spectate`}
                                     >
                                       Watch Game 👀
                                     </a>
-                                  </th>
+                                  </th> */}
                                 </tr>
                               )}
                             </For>

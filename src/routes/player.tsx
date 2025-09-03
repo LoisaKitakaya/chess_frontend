@@ -1,10 +1,9 @@
-import { useParams } from "@solidjs/router";
 import SEO from "../lib/components/seo";
-import { createEffect, createSignal, Match, Switch } from "solid-js";
-import LoadingComponent from "../lib/components/loading";
+import { useParams } from "@solidjs/router";
 import { client2 } from "../lib/api/client";
 import { USER_PROFILE } from "../lib/api/queries";
 import { checkIfIsAuthenticated } from "../lib/store/authStore";
+import { createEffect, createSignal, Match, Switch } from "solid-js";
 
 const Player = () => {
   const [data, setData] = createSignal(null);
@@ -45,13 +44,48 @@ const Player = () => {
     <>
       <SEO title={`${params.id}`} />
 
-      <div class="py-10 px-16">
+      <div class="py-4 px-16">
         <Switch>
           <Match when={loading() === true}>
-            <LoadingComponent />
+            <div class="mb-8 mt-4 flex gap-2 items-end justify-center">
+              {/* <img
+                width="48"
+                height="48"
+                src="https://img.icons8.com/external-flaticons-flat-flat-icons/64/external-history-archaeology-flaticons-flat-flat-icons.png"
+                alt="leaderboard"
+              /> */}
+
+              <div class="pb-0.5">
+                <p class="text-3xl font-semibold">Player Profile</p>
+              </div>
+            </div>
+
+            <div class="card bg-base-200 shadow-xl rounded-2xl w-full">
+              <div class="card-body">
+                <div class="flex flex-col justify-center items-center min-h-72">
+                  <span class="loading loading-bars loading-xl"></span>
+                  <span class="text-center text-xs font-semibold">
+                    Loading...
+                  </span>
+                </div>
+              </div>
+            </div>
           </Match>
           <Match when={loading() === false && data()}>
-            <div class="card bg-base-200 shadow-xl rounded-2xl">
+            <div class="mb-8 mt-4 flex gap-2 items-end justify-center">
+              {/* <img
+                width="48"
+                height="48"
+                src="https://img.icons8.com/external-flaticons-flat-flat-icons/64/external-history-archaeology-flaticons-flat-flat-icons.png"
+                alt="leaderboard"
+              /> */}
+
+              <div class="pb-0.5">
+                <p class="text-3xl font-semibold">Player Profile</p>
+              </div>
+            </div>
+
+            <div class="card bg-base-200 shadow-xl rounded-2xl w-full">
               <div class="card-body">
                 <div class="flex items-center gap-4">
                   <div class="avatar">
