@@ -8,6 +8,7 @@ import { ALL_USER_ENDED_AI_GAMES } from "../lib/api/queries";
 import { capitalizeFirstLetter } from "../lib/utils/string_methods";
 import { createEffect, createSignal, Switch, Match, For } from "solid-js";
 import MarkdownRenderer from "../lib/components/markdown";
+import { checkIfIsAuthenticated } from "../lib/store/authStore";
 
 const ComputerLobby = () => {
   const [data, setData] = createSignal([]);
@@ -71,6 +72,7 @@ const ComputerLobby = () => {
   };
 
   createEffect(() => {
+    checkIfIsAuthenticated();
     fetchData();
   });
 

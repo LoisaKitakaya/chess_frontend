@@ -24,6 +24,7 @@ export const LOGIN_USER = gql`
       success
       message
       token
+      id
     }
   }
 `;

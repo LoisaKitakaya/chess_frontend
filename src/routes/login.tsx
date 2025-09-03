@@ -42,7 +42,7 @@ const Login = () => {
           toast.error(data.loginUser.message);
         } else {
           // @ts-ignore
-          login(data.loginUser.token);
+          login(data.loginUser.token, data.loginUser.id);
           // @ts-ignore
           toast.success(data.loginUser.message);
 

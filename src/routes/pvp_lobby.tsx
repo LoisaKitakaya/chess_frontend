@@ -6,6 +6,7 @@ import { capitalizeFirstLetter } from "../lib/utils/string_methods";
 import { CREATE_NEW_GAME } from "../lib/api/mutations";
 import toast from "solid-toast";
 import { useNavigate } from "@solidjs/router";
+import { checkIfIsAuthenticated } from "../lib/store/authStore";
 
 const PVPLobby = () => {
   const [data, setData] = createSignal([]);
@@ -98,6 +99,7 @@ const PVPLobby = () => {
   };
 
   createEffect(() => {
+    checkIfIsAuthenticated()
     fetchData();
   });
 
