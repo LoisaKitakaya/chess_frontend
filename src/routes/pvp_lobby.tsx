@@ -345,6 +345,7 @@ const PVPLobby = () => {
                                   <th>Player 1</th>
                                   <th>Player 2</th>
                                   <th>Game Variant</th>
+                                  <th>Game Status</th>
                                   <th>Game Result</th>
                                   {/* <th></th> */}
                                 </tr>
@@ -403,6 +404,13 @@ const PVPLobby = () => {
                                         <span class="font-semibold">
                                           {capitalizeFirstLetter(
                                             item.variant
+                                          ).toUpperCase()}
+                                        </span>
+                                      </td>
+                                      <td>
+                                        <span class="font-semibold">
+                                          {capitalizeFirstLetter(
+                                            item.status
                                           ).toUpperCase()}
                                         </span>
                                       </td>
