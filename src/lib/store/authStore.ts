@@ -28,7 +28,7 @@ const logout = () => {
     isAuthenticated: false,
   });
 
-  document.location.reload();
+  document.location.replace("/");
 };
 
 const checkIfIsAuthenticated = () => {
