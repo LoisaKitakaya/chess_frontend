@@ -2,11 +2,11 @@ import toast from "solid-toast";
 import SEO from "../lib/components/seo";
 import { client2 } from "../lib/api/client";
 import { useNavigate } from "@solidjs/router";
-import { ALL_ACTIVE_GAMES, ALL_USER_ENDED_PVP_GAMES } from "../lib/api/queries";
 import { CREATE_NEW_PVP_GAME } from "../lib/api/mutations";
 import { capitalizeFirstLetter } from "../lib/utils/string_methods";
 import { auth, checkIfIsAuthenticated } from "../lib/store/authStore";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
+import { ALL_ACTIVE_GAMES, ALL_USER_ENDED_PVP_GAMES } from "../lib/api/queries";
 
 const PVPLobby = () => {
   const [activeData, setActiveData] = createSignal([]);
@@ -330,7 +330,7 @@ const PVPLobby = () => {
                           <div class="flex flex-col justify-center items-center mx-auto w-full min-h-96">
                             <div>
                               <p class="text-lg font-light">
-                                There is currently no history of previous vs AI
+                                There is currently no history of previous PVP
                                 games. Create a new game now.
                               </p>
                             </div>

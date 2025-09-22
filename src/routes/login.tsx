@@ -1,7 +1,6 @@
 import toast from "solid-toast";
 import SEO from "../lib/components/seo";
 import { client } from "../lib/api/client";
-import { useNavigate } from "@solidjs/router";
 import { login } from "../lib/store/authStore";
 import { LOGIN_USER } from "../lib/api/mutations";
 import { createSignal, Match, Switch } from "solid-js";
@@ -11,8 +10,6 @@ const Login = () => {
   const [password, setPassword] = createSignal("");
 
   const [loading, setLoading] = createSignal(false);
-
-  const navigate = useNavigate();
 
   const handelInputChange = (e: Event, setter: any) => {
     const value = (e.target as HTMLSelectElement).value;
@@ -46,7 +43,7 @@ const Login = () => {
           // @ts-ignore
           toast.success(data.loginUser.message);
 
-          navigate("/");
+          document.location.replace("/");
         }
       }
     } catch (error) {

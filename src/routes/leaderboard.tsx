@@ -1,8 +1,8 @@
 import SEO from "../lib/components/seo";
 import { client2 } from "../lib/api/client";
 import { LEADERBOARD } from "../lib/api/queries";
-import { createEffect, createSignal, For, Match, Switch } from "solid-js";
 import LoadingComponent from "../lib/components/loading";
+import { createEffect, createSignal, For, Match, Switch } from "solid-js";
 
 const Leaderboard = () => {
   const [data, setData] = createSignal([]);

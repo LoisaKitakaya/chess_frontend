@@ -1,9 +1,8 @@
-import { createEffect, createSignal, Switch, Match, For } from "solid-js";
+import SEO from "../lib/components/seo";
 import { client2 } from "../lib/api/client";
 import { ALL_ENDED_GAMES } from "../lib/api/queries";
-import SEO from "../lib/components/seo";
-import LoadingComponent from "../lib/components/loading";
 import { capitalizeFirstLetter } from "../lib/utils/string_methods";
+import { createEffect, createSignal, Switch, Match, For } from "solid-js";
 
 const MatchHistory = () => {
   const [data, setData] = createSignal([]);
