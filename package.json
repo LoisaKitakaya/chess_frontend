@@ -20,6 +20,7 @@
   "dependencies": {
     "@solidjs/meta": "^0.29.4",
     "@solidjs/router": "^0.15.3",
+    "chart.js": "^4.5.0",
     "daisyui": "^5.0.54",
     "graphql": "^16.11.0",
     "graphql-request": "^7.2.0",
