@@ -56,10 +56,8 @@ export const ALL_ACTIVE_GAMES = gql`
         username
         rank
       }
-      # isAi
       variant
       status
-      # createdAt
     }
   }
 `;
@@ -78,11 +76,9 @@ export const ALL_ENDED_GAMES = gql`
         username
         rank
       }
-      # isAi
       variant
       status
       result
-      # createdAt
     }
   }
 `;
@@ -145,6 +141,57 @@ export const ALL_USER_ENDED_PVP_GAMES = gql`
       variant
       status
       result
+    }
+  }
+`;
+
+export const USER_WIN_RATE = gql`
+  query fetchUsersWinRate($user_id: ID!) {
+    userWinRate(user_id: $user_id) {
+      general_win_rate
+      standard_win_rate
+      ranked_win_rate
+    }
+  }
+`;
+
+export const USER_TOTAL_GAMES = gql`
+  query fetchUsersTotalGames($user_id: ID!) {
+    totalGamesPlayed(user_id: $user_id) {
+      total_games_played
+      total_standard_games_played
+      total_ranked_games_played
+    }
+  }
+`;
+
+export const MOST_ACTIVE_USERS = gql`
+  query fetchMostActiveUsers {
+    mostActiveUsers {
+      id
+      username
+      wins
+      draws
+      losses
+      elo
+      rank
+    }
+  }
+`;
+
+export const AVERAGE_PLAYER_ELO = gql`
+  query fetchAverageEloCompletedGames {
+    averageEloCompletedGames {
+      average_elo
+    }
+  }
+`;
+
+export const USER_RANKING_DISTRIBUTION = gql`
+  query fetchUserRankingDistribution {
+    userRankingDistribution {
+      rank
+      count
     }
   }
 `;
