@@ -4,11 +4,36 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 0 100 100%22><text y=%221.1em%22 font-size=%2280%22>🙃</text></svg>"
+    />
+    <link rel="icon" type="image/svg+xml" href="" />
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
 
     <script src="/src/index.tsx" type="module"></script>
+
+    <script>
+      const favicons = [
+        "🌕",
+        "🌖",
+        "🌗",
+        "🌘",
+        "🌑",
+        "🌒",
+        "🌓",
+        "🌔",
+      ];
+      let index = 0;
+      setInterval(() => {
+        const favicon = document.querySelector('link[rel="icon"]');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="1.1em" font-size="80">${favicons[index]}</text></svg>`;
+        favicon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+        index = (index + 1) % favicons.length;
+      }, 500);
+    </script>
   </body>
 </html>
