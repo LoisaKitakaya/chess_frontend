@@ -48,3 +48,13 @@ export const CREATE_NEW_AI_GAME = gql`
     }
   }
 `;
+
+export const JOIN_NEW_GAME = gql`
+  mutation joinPvPGame($game_id: ID!) {
+    joinPvpGame(game_id: $game_id) {
+      success
+      message
+      id
+    }
+  }
+`;

@@ -86,7 +86,7 @@ const ComputerLobby = () => {
         await fetchActiveData();
 
         // @ts-ignore
-        navigate(`/game/pvcomputer/${res.createAiGame.id}`);
+        navigate(`/game/pvcomputer/${res.createAiGame.id}?move=play`);
       }
     } catch (error) {
       console.error(
@@ -236,7 +236,7 @@ const ComputerLobby = () => {
                                               class="btn btn-sm btn-outline btn-success"
                                               disabled
                                             >
-                                              Join Game ♟️
+                                              Play Game ♟️
                                             </button>
                                           </Match>
                                           <Match
@@ -250,7 +250,7 @@ const ComputerLobby = () => {
                                               class="btn btn-sm btn-outline btn-success"
                                               href={`/game/pvcomputer/${item.id}?move=join`}
                                             >
-                                              Join Game ♟️
+                                              Play Game ♟️
                                             </a>
                                           </Match>
                                         </Switch>

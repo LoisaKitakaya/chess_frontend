@@ -90,7 +90,7 @@ const PVPLobby = () => {
         await fetchActiveData();
 
         // @ts-ignore
-        navigate(`/game/pvp/${res.createPvpGame.id}`);
+        navigate(`/game/pvp/${res.createPvpGame.id}?move=play`);
       }
     } catch (error) {
       console.error(
@@ -262,15 +262,16 @@ const PVPLobby = () => {
                                           <Match
                                             when={
                                               item.player1 !== null &&
-                                              item.player2 !== null
+                                              item.player2 !== null &&
+                                              item.status === "active"
                                             }
                                           >
-                                            <button
+                                            <a
                                               class="btn btn-sm btn-outline btn-success"
-                                              disabled
+                                              href={`/game/pvp/${item.id}?move=play`}
                                             >
-                                              Join Game ♟️
-                                            </button>
+                                              Play Game ♟️
+                                            </a>
                                           </Match>
                                           <Match
                                             when={
@@ -278,12 +279,25 @@ const PVPLobby = () => {
                                               item.player2 === null
                                             }
                                           >
-                                            <a
-                                              class="btn btn-sm btn-outline btn-success"
-                                              href={`/game/pvp/${item.id}?move=join`}
-                                            >
-                                              Join Game ♟️
-                                            </a>
+                                            {item.player1.id !==
+                                              auth.user_id && (
+                                              <a
+                                                class="btn btn-sm btn-outline btn-success"
+                                                href={`/game/pvp/${item.id}?move=join`}
+                                              >
+                                                Join Game ♟️
+                                              </a>
+                                            )}
+
+                                            {item.player1.id ===
+                                              auth.user_id && (
+                                              <a
+                                                class="btn btn-sm btn-outline btn-success"
+                                                href={`/game/pvp/${item.id}?move=play`}
+                                              >
+                                                Play Game ♟️
+                                              </a>
+                                            )}
                                           </Match>
                                         </Switch>
                                       </th>
@@ -385,17 +399,22 @@ const PVPLobby = () => {
                                           <div class="avatar">
                                             <div class="mask mask-squircle h-12 w-12">
                                               <img
-                                                src="https://ui-avatars.com/api/?name=Artificial Intelligence&background=random"
+                                                src={`https://ui-avatars.com/api/?name=${item.player2.username}&background=random`}
                                                 alt="Avatar Tailwind CSS Component"
                                               />
                                             </div>
                                           </div>
                                           <div>
                                             <div class="font-bold">
-                                              Computer
+                                              <a
+                                                href={`/game/player/${item.player2.id}`}
+                                                class="link"
+                                              >
+                                                {item.player2.username}
+                                              </a>
                                             </div>
                                             <div class="text-sm opacity-50">
-                                              N/A
+                                              {item.player2.rank}
                                             </div>
                                           </div>
                                         </div>
