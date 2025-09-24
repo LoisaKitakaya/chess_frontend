@@ -86,7 +86,7 @@ const ComputerLobby = () => {
         await fetchActiveData();
 
         // @ts-ignore
-        navigate(`/game/pvai/${res.createAiGame.id}`);
+        navigate(`/game/pvcomputer/${res.createAiGame.id}`);
       }
     } catch (error) {
       console.error(
@@ -105,12 +105,12 @@ const ComputerLobby = () => {
 
   return (
     <>
-      <SEO title="Play vs AI" />
+      <SEO title="Play vs Computer" />
 
       <div class="py-4 px-16">
         <div class="navbar bg-base-200 shadow-xl rounded-2xl px-4 mb-8 mt-4">
           <div class="navbar-start">
-            <span class="text-3xl font-semibold">vs AI 🤖</span>
+            <span class="text-3xl font-semibold">vs Computer 🤖</span>
           </div>
           <div class="navbar-end">
             <form onsubmit={createNewGame}>
@@ -128,7 +128,7 @@ const ComputerLobby = () => {
                 type="radio"
                 name="my_tabs_2"
                 class="tab"
-                aria-label="vs AI Active Matches"
+                aria-label="vs Computer Active Matches"
                 checked
               />
               <div class="tab-content py-4">
@@ -147,7 +147,7 @@ const ComputerLobby = () => {
                           <div class="flex flex-col justify-center items-center mx-auto w-full min-h-96">
                             <div>
                               <p class="text-lg font-light">
-                                There is currently no active vs AI games. Create
+                                There is currently no active vs Computer games. Create
                                 a new game now.
                               </p>
                             </div>
@@ -248,7 +248,7 @@ const ComputerLobby = () => {
                                           >
                                             <a
                                               class="btn btn-sm btn-outline btn-success"
-                                              href={`/game/pvai/${item.id}?move=join`}
+                                              href={`/game/pvcomputer/${item.id}?move=join`}
                                             >
                                               Join Game ♟️
                                             </a>
@@ -279,7 +279,7 @@ const ComputerLobby = () => {
                 type="radio"
                 name="my_tabs_2"
                 class="tab"
-                aria-label="vs AI Match History"
+                aria-label="vs Computer Match History"
               />
               <div class="tab-content py-4">
                 <Switch>
@@ -297,7 +297,7 @@ const ComputerLobby = () => {
                           <div class="flex flex-col justify-center items-center mx-auto w-full min-h-96">
                             <div>
                               <p class="text-lg font-light">
-                                There is currently no history of previous vs AI
+                                There is currently no history of previous vs Computer
                                 games. Create a new game now.
                               </p>
                             </div>

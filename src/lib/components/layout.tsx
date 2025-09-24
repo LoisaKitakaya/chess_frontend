@@ -38,8 +38,8 @@ const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
                 </li>
                 <br />
                 <li>
-                  <a class="btn btn-sm btn-primary" href="/game/pvai">
-                    Play vs AI 🤖
+                  <a class="btn btn-sm btn-primary" href="/game/pvcomputer">
+                    Play vs Computer 🤖
                   </a>
                 </li>
                 <br />

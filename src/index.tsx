@@ -23,6 +23,8 @@ import Player from "./routes/player";
 import PVPLobby from "./routes/pvp_lobby";
 import ComputerLobby from "./routes/computer_lobby";
 import MatchHistory from "./routes/match_history";
+import PVPGame from "./routes/games/pvp_game";
+import VsComputerGame from "./routes/games/vs_computer_game";
 
 render(
   () => (
@@ -36,7 +38,9 @@ render(
         <Route path="/game/history" component={MatchHistory} />
         <Route path="/game/player/:id" component={Player} />
         <Route path="/game/pvp" component={PVPLobby} />
-        <Route path="/game/pvai" component={ComputerLobby} />
+        <Route path="/game/pvcomputer" component={ComputerLobby} />
+        <Route path="/game/pvp/:id" component={PVPGame} />
+        <Route path="/game/pvcomputer/:id" component={VsComputerGame} />
       </Router>
     </MetaProvider>
   ),

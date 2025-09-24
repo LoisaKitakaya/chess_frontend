@@ -32,8 +32,8 @@ function Home() {
               <a href="/game/pvp" class="btn btn-primary">
                 Play PvP ⚔️
               </a>
-              <a href="/game/pvai" class="btn btn-primary">
-                Play vs AI 🤖
+              <a href="/game/pvcomputer" class="btn btn-primary">
+                Play vs Computer 🤖
               </a>
             </div>
           </div>
