@@ -1,4 +1,5 @@
 import toast from "solid-toast";
+import { io } from "socket.io-client";
 import SEO from "../../lib/components/seo";
 import { client2 } from "../../lib/api/client";
 import { createSignal, createEffect } from "solid-js";
@@ -11,6 +12,18 @@ const PVPGame = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [loading, setLoading] = createSignal(false);
+
+  const socket = io("http://127.0.0.1:8000");
+
+  socket.connect();
+
+  const ping = () => {
+    socket.emit("ping", { id: socket.id });
+  }
+
+  socket.on("pong", (args) => {
+    console.log(args)
+  })
 
   const joinGame = async () => {
     setLoading(true);
@@ -62,6 +75,8 @@ const PVPGame = () => {
             </span>
           </div>
         </div>
+
+        <button class="btn" onClick={ping}>Ping</button>
       </div>
     </>
   );
