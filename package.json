@@ -1,13 +1,14 @@
 {
-  "name": "vite-template-solid",
-  "version": "0.0.0",
-  "description": "",
+  "name": "chess-frontend",
+  "version": "0.2.0",
+  "description": "SolidJS frontend for Chess Master",
   "type": "module",
   "scripts": {
     "start": "vite",
     "dev": "vite",
     "build": "vite build",
-    "serve": "vite preview"
+    "serve": "vite preview",
+    "typecheck": "tsc --noEmit"
   },
   "license": "MIT",
   "devDependencies": {
@@ -22,8 +23,6 @@
     "@solidjs/router": "^0.15.3",
     "chart.js": "^4.5.0",
     "daisyui": "^5.0.54",
-    "graphql": "^16.11.0",
-    "graphql-request": "^7.2.0",
     "marked": "^16.2.1",
     "socket.io-client": "^4.8.1",
     "solid-js": "^1.9.5",

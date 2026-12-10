@@ -1,508 +1,409 @@
+import { A, useNavigate } from "@solidjs/router";
+import { createSignal, For, onMount, Show, type Component } from "solid-js";
 import toast from "solid-toast";
+import { api } from "../lib/api/endpoints";
+import { ApiError } from "../lib/api/http";
 import SEO from "../lib/components/seo";
-import { client2 } from "../lib/api/client";
-import { useNavigate } from "@solidjs/router";
-import { CREATE_NEW_PVP_GAME } from "../lib/api/mutations";
-import { capitalizeFirstLetter } from "../lib/utils/string_methods";
-import { auth, checkIfIsAuthenticated } from "../lib/store/authStore";
-import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
-import { ALL_ACTIVE_GAMES, ALL_USER_ENDED_PVP_GAMES } from "../lib/api/queries";
+import { auth } from "../lib/store/authStore";
+import type {
+  ColorPreference,
+  GameSummary,
+  GameVariant,
+} from "../lib/types/api";
+import {
+  buildAvatarUrl,
+  formatTimeControl,
+} from "../lib/utils/string_methods";
 
-const PVPLobby = () => {
-  const [activeData, setActiveData] = createSignal([]);
-  const [inactiveData, setInactiveData] = createSignal([]);
-  const [loading, setLoading] = createSignal(false);
+const TIME_CONTROLS = [
+  { label: "3+2 Blitz", initialMs: 180_000, incrementMs: 2_000 },
+  { label: "5+0 Blitz", initialMs: 300_000, incrementMs: 0 },
+  { label: "10+0 Rapid", initialMs: 600_000, incrementMs: 0 },
+  { label: "15+10 Rapid", initialMs: 900_000, incrementMs: 10_000 },
+] as const;
 
-  const [variant, setVariant] = createSignal("ranked");
-
+const PVPLobby: Component = () => {
   const navigate = useNavigate();
 
-  const handleChange = (e: Event, setter: any) => {
-    const value = (e.target as HTMLSelectElement).value;
+  const [activeGames, setActiveGames] = createSignal<GameSummary[]>([]);
+  const [endedGames, setEndedGames] = createSignal<GameSummary[]>([]);
+  const [loadingActive, setLoadingActive] = createSignal(true);
+  const [loadingEnded, setLoadingEnded] = createSignal(true);
+  const [creating, setCreating] = createSignal(false);
 
-    setter(value);
-  };
+  const [variant, setVariant] = createSignal<GameVariant>("standard");
+  const [colorPreference, setColorPreference] =
+    createSignal<ColorPreference>("white");
+  const [timeControlIdx, setTimeControlIdx] = createSignal(2);
 
-  const fetchActiveData = async () => {
-    setLoading(true);
+  let createDialogRef: HTMLDialogElement | undefined;
 
-    try {
-      const res = await client2.request(ALL_ACTIVE_GAMES);
+  const fetchLobbyData = async () => {
+    setLoadingActive(true);
+    setLoadingEnded(true);
 
-      // @ts-ignore
-      if (res.activeGames) {
-        // @ts-ignore
-        setActiveData(res.activeGames);
-      }
-    } catch (error) {
-      console.error(
-        error.message || "Could not complete request. Something went wrong!"
+    const [activeRes, endedRes] = await Promise.allSettled([
+      api.games.listActivePvp(),
+      api.games.listMyEndedPvp(),
+    ]);
+
+    if (activeRes.status === "fulfilled") {
+      setActiveGames(activeRes.value);
+    } else {
+      toast.error(
+        activeRes.reason instanceof ApiError
+          ? activeRes.reason.message
+          : "Failed to load active PvP games."
       );
-    } finally {
-      setLoading(false);
     }
-  };
+    setLoadingActive(false);
 
-  const fetchInactiveData = async () => {
-    setLoading(true);
-
-    try {
-      const res = await client2.request(ALL_USER_ENDED_PVP_GAMES);
-
-      // @ts-ignore
-      if (res.usersEndedPvpGames) {
-        // @ts-ignore
-        setInactiveData(res.usersEndedPvpGames);
-      }
-    } catch (error) {
-      console.error(
-        error.message || "Could not complete request. Something went wrong!"
+    if (endedRes.status === "fulfilled") {
+      setEndedGames(endedRes.value);
+    } else {
+      toast.error(
+        endedRes.reason instanceof ApiError
+          ? endedRes.reason.message
+          : "Failed to load ended PvP games."
       );
-    } finally {
-      setLoading(false);
     }
+    setLoadingEnded(false);
   };
 
-  const createNewGame = async (e: Event) => {
-    e.preventDefault();
-
-    setLoading(true);
-
-    const variables = {
-      variant: variant(),
-    };
-
-    try {
-      const res = await client2.request(CREATE_NEW_PVP_GAME, variables);
-
-      // @ts-ignore
-      if (res.createPvpGame.success === false) {
-        // @ts-ignore
-        toast.error(res.createPvpGame.message);
-      } else {
-        setLoading(false);
-
-        // @ts-ignore
-        toast.success(res.createPvpGame.message);
-
-        hideModal();
-
-        await fetchActiveData();
-
-        // @ts-ignore
-        navigate(`/game/pvp/${res.createPvpGame.id}?move=play`);
-      }
-    } catch (error) {
-      console.error(
-        error.message || "Could not complete request. Something went wrong!"
-      );
-    } finally {
-      setLoading(false);
-
-      hideModal();
-
-      await fetchActiveData();
-    }
-  };
-
-  const showModal = () => {
-    const modal = document.getElementById("pvp_game_lobby_modal");
-
-    // @ts-ignore
-    modal.show();
-  };
-
-  const hideModal = () => {
-    const modal = document.getElementById("pvp_game_lobby_modal");
-
-    // @ts-ignore
-    modal.close();
-  };
-
-  createEffect(() => {
-    checkIfIsAuthenticated();
-    fetchActiveData();
-    fetchInactiveData();
+  onMount(() => {
+    void fetchLobbyData();
   });
+
+  const handleCreateGame = async (e: SubmitEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    try {
+      const tc = TIME_CONTROLS[timeControlIdx()] ?? TIME_CONTROLS[2];
+      const game = await api.games.createPvp({
+        variant: variant(),
+        color_preference: colorPreference(),
+        time_control_initial_ms: tc.initialMs,
+        time_control_increment_ms: tc.incrementMs,
+      });
+      createDialogRef?.close();
+      toast.success("Game created! Share the link or wait for an opponent.");
+      navigate(`/game/pvp/${game.id}?move=play`);
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof ApiError ? err.message : "Could not create game."
+      );
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const isParticipant = (game: GameSummary): boolean => {
+    const uid = auth.userId;
+    if (!uid) return false;
+    return game.white_player?.id === uid || game.black_player?.id === uid;
+  };
+
+  const hasOpenSeat = (game: GameSummary): boolean => {
+    return (
+      game.status === "waiting" &&
+      (game.white_player === null || game.black_player === null)
+    );
+  };
 
   return (
     <>
-      <SEO title="Play PvP" />
+      <SEO title="PvP Lobby" />
 
-      <div class="py-4 px-16">
-        <div class="navbar bg-base-200 shadow-xl rounded-2xl px-4 mb-8 mt-4">
+      <div class="py-4 px-4 sm:px-8 lg:px-16 max-w-6xl mx-auto">
+        <div class="navbar bg-base-200 shadow-lg rounded-2xl px-4 mb-6">
           <div class="navbar-start">
-            <span class="text-3xl font-semibold">PvP ⚔️</span>
+            <h1 class="text-2xl sm:text-3xl font-semibold">PvP Lobby ⚔️</h1>
           </div>
-          <div class="navbar-end">
-            <button onClick={showModal} class="btn btn-sm btn-accent">
-              New Game
+          <div class="navbar-end gap-2">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              onClick={() => void fetchLobbyData()}
+            >
+              Refresh
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              onClick={() => createDialogRef?.showModal()}
+            >
+              New PvP Game +
             </button>
           </div>
         </div>
 
-        <div class="card bg-base-200 w-full shadow-xl rounded-2xl">
-          <div class="card-body">
-            <div class="tabs tabs-border">
-              <input
-                type="radio"
-                name="my_tabs_2"
-                class="tab"
-                aria-label="PvP Active Matches"
-                checked
-              />
-              <div class="tab-content py-4">
-                <Switch>
-                  <Match when={loading() === true}>
-                    <div class="flex flex-col justify-center items-center mx-auto min-h-96">
-                      <div class="w-1/2">
-                        <span class="loading loading-bars loading-md"></span>
-                      </div>
-                    </div>
-                  </Match>
-                  <Match when={loading() === false && activeData()}>
-                    <div>
-                      <Switch>
-                        <Match when={activeData().length === 0}>
-                          <div class="flex flex-col justify-center items-center mx-auto w-full min-h-96">
-                            <div>
-                              <p class="text-lg font-light">
-                                There are currently no games you can join. Try
-                                again later.
-                              </p>
-                            </div>
-                          </div>
-                        </Match>
-                        <Match when={activeData().length > 0}>
-                          <div class="overflow-x-auto min-h-96">
-                            <table class="table">
-                              <thead>
-                                <tr>
-                                  <th>#</th>
-                                  <th>Player 1</th>
-                                  <th>Player 2</th>
-                                  <th>Game Variant</th>
-                                  <th></th>
-                                  {/* <th></th> */}
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <For each={activeData()}>
-                                  {(item, index) => (
-                                    <tr>
-                                      <th>{index() + 1}</th>
-                                      <td>
-                                        <div class="flex items-center gap-3">
-                                          <div class="avatar">
-                                            <div class="mask mask-squircle h-12 w-12">
-                                              <img
-                                                src={`https://ui-avatars.com/api/?name=${item.player1.username}&background=random`}
-                                                alt="Avatar Tailwind CSS Component"
-                                              />
-                                            </div>
-                                          </div>
-                                          <div>
-                                            <div class="font-bold">
-                                              <a
-                                                href={`/game/player/${item.player1.id}`}
-                                                class="link"
-                                              >
-                                                {item.player1.username}
-                                              </a>
-                                            </div>
-                                            <div class="text-sm opacity-50">
-                                              {item.player1.rank}
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </td>
-                                      <td>
-                                        <Switch>
-                                          <Match when={!item.player2}>
-                                            <span class="font-light badge badge-neutral">
-                                              Waiting for P2
-                                            </span>
-                                          </Match>
-                                          <Match when={item.player2}>
-                                            <div class="flex items-center gap-3">
-                                              <div class="avatar">
-                                                <div class="mask mask-squircle h-12 w-12">
-                                                  <img
-                                                    src={`https://ui-avatars.com/api/?name=${item.player2.username}&background=random`}
-                                                    alt="Avatar Tailwind CSS Component"
-                                                  />
-                                                </div>
-                                              </div>
-                                              <div>
-                                                <div class="font-bold">
-                                                  <a
-                                                    href={`/game/player/${item.player2.id}`}
-                                                    class="link"
-                                                  >
-                                                    {item.player2.username}
-                                                  </a>
-                                                </div>
-                                                <div class="text-sm opacity-50">
-                                                  {item.player2.rank}
-                                                </div>
-                                              </div>
-                                            </div>
-                                          </Match>
-                                        </Switch>
-                                      </td>
-                                      <td>
-                                        <span class="font-semibold">
-                                          {capitalizeFirstLetter(
-                                            item.variant
-                                          ).toUpperCase()}
-                                        </span>
-                                      </td>
-                                      <th>
-                                        <Switch>
-                                          <Match
-                                            when={
-                                              item.player1 !== null &&
-                                              item.player2 !== null &&
-                                              item.status === "active"
-                                            }
-                                          >
-                                            <a
-                                              class="btn btn-sm btn-outline btn-success"
-                                              href={`/game/pvp/${item.id}?move=play`}
-                                            >
-                                              Play Game ♟️
-                                            </a>
-                                          </Match>
-                                          <Match
-                                            when={
-                                              item.player1 === null ||
-                                              item.player2 === null
-                                            }
-                                          >
-                                            {item.player1.id !==
-                                              auth.user_id && (
-                                              <a
-                                                class="btn btn-sm btn-outline btn-success"
-                                                href={`/game/pvp/${item.id}?move=join`}
-                                              >
-                                                Join Game ♟️
-                                              </a>
-                                            )}
-
-                                            {item.player1.id ===
-                                              auth.user_id && (
-                                              <a
-                                                class="btn btn-sm btn-outline btn-success"
-                                                href={`/game/pvp/${item.id}?move=play`}
-                                              >
-                                                Play Game ♟️
-                                              </a>
-                                            )}
-                                          </Match>
-                                        </Switch>
-                                      </th>
-                                      {/* <th>
-                                    <a
-                                      class="btn btn-sm btn-warning btn-outline"
-                                      href={`/game/pvp/${item.id}?move=spectate`}
+        <div class="tabs tabs-lift">
+          <input
+            type="radio"
+            name="pvp_tabs"
+            class="tab"
+            aria-label="Open & Active Games"
+            checked
+          />
+          <div class="tab-content bg-base-100 border-base-300 p-4 sm:p-6">
+            <Show
+              when={!loadingActive()}
+              fallback={
+                <div class="flex justify-center py-8">
+                  <span class="loading loading-bars loading-lg"></span>
+                </div>
+              }
+            >
+              <Show
+                when={activeGames().length > 0}
+                fallback={
+                  <p class="text-center text-base-content/70 py-8">
+                    No active games right now. Create one to start playing!
+                  </p>
+                }
+              >
+                <div class="overflow-x-auto">
+                  <table class="table table-zebra">
+                    <thead>
+                      <tr>
+                        <th>White</th>
+                        <th>Black</th>
+                        <th>Mode</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <For each={activeGames()}>
+                        {(game) => (
+                          <tr>
+                            <td>
+                              <Show
+                                when={game.white_player}
+                                fallback={<span class="badge badge-ghost">Open seat</span>}
+                              >
+                                {(white) => (
+                                  <div class="flex items-center gap-2">
+                                    <img
+                                      src={buildAvatarUrl(white().username)}
+                                      alt={`${white().username} avatar`}
+                                      class="w-8 h-8 rounded-full"
+                                    />
+                                    <span>{white().username}</span>
+                                  </div>
+                                )}
+                              </Show>
+                            </td>
+                            <td>
+                              <Show
+                                when={game.black_player}
+                                fallback={<span class="badge badge-ghost">Open seat</span>}
+                              >
+                                {(black) => (
+                                  <div class="flex items-center gap-2">
+                                    <img
+                                      src={buildAvatarUrl(black().username)}
+                                      alt={`${black().username} avatar`}
+                                      class="w-8 h-8 rounded-full"
+                                    />
+                                    <span>{black().username}</span>
+                                  </div>
+                                )}
+                              </Show>
+                            </td>
+                            <td>
+                              <span class="badge badge-outline uppercase text-xs">
+                                {game.variant}
+                              </span>
+                            </td>
+                            <td class="font-mono text-sm">
+                              {formatTimeControl(
+                                game.time_control_initial_ms,
+                                game.time_control_increment_ms
+                              )}
+                            </td>
+                            <td>
+                              <span class="badge badge-info badge-sm uppercase">
+                                {game.status}
+                              </span>
+                            </td>
+                            <td>
+                              <Show
+                                when={isParticipant(game)}
+                                fallback={
+                                  <Show
+                                    when={hasOpenSeat(game)}
+                                    fallback={
+                                      <A
+                                        href={`/game/pvp/${game.id}?move=spectate`}
+                                        class="btn btn-xs btn-ghost"
+                                      >
+                                        Spectate 👁️
+                                      </A>
+                                    }
+                                  >
+                                    <A
+                                      href={`/game/pvp/${game.id}?move=join`}
+                                      class="btn btn-xs btn-primary"
                                     >
-                                      Watch Game 👀
-                                    </a>
-                                  </th> */}
-                                    </tr>
-                                  )}
-                                </For>
-                              </tbody>
-                            </table>
-                          </div>
-                        </Match>
-                      </Switch>
-                    </div>
-                  </Match>
-                </Switch>
-              </div>
+                                      Join Game ⚔️
+                                    </A>
+                                  </Show>
+                                }
+                              >
+                                <A
+                                  href={`/game/pvp/${game.id}?move=play`}
+                                  class="btn btn-xs btn-success"
+                                >
+                                  Resume ♟️
+                                </A>
+                              </Show>
+                            </td>
+                          </tr>
+                        )}
+                      </For>
+                    </tbody>
+                  </table>
+                </div>
+              </Show>
+            </Show>
+          </div>
 
-              <input
-                type="radio"
-                name="my_tabs_2"
-                class="tab"
-                aria-label="PvP Match History"
-              />
-              <div class="tab-content py-4">
-                <Switch>
-                  <Match when={loading() === true}>
-                    <div class="flex flex-col justify-center items-center mx-auto min-h-96">
-                      <div class="w-1/2">
-                        <span class="loading loading-bars loading-md"></span>
-                      </div>
-                    </div>
-                  </Match>
-                  <Match when={loading() === false && inactiveData()}>
-                    <div>
-                      <Switch>
-                        <Match when={inactiveData().length === 0}>
-                          <div class="flex flex-col justify-center items-center mx-auto w-full min-h-96">
-                            <div>
-                              <p class="text-lg font-light">
-                                There is currently no history of previous PVP
-                                games. Create a new game now.
-                              </p>
-                            </div>
-                          </div>
-                        </Match>
-                        <Match when={inactiveData().length > 0}>
-                          <div class="overflow-x-auto min-h-96">
-                            <table class="table">
-                              <thead>
-                                <tr>
-                                  <th>#</th>
-                                  <th>Player 1</th>
-                                  <th>Player 2</th>
-                                  <th>Game Variant</th>
-                                  <th>Game Status</th>
-                                  <th>Game Result</th>
-                                  {/* <th></th> */}
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <For each={inactiveData()}>
-                                  {(item, index) => (
-                                    <tr>
-                                      <th>{index() + 1}</th>
-                                      <td>
-                                        <div class="flex items-center gap-3">
-                                          <div class="avatar">
-                                            <div class="mask mask-squircle h-12 w-12">
-                                              <img
-                                                src={`https://ui-avatars.com/api/?name=${item.player1.username}&background=random`}
-                                                alt="Avatar Tailwind CSS Component"
-                                              />
-                                            </div>
-                                          </div>
-                                          <div>
-                                            <div class="font-bold">
-                                              <a
-                                                href={`/game/player/${item.player1.id}`}
-                                                class="link"
-                                              >
-                                                {item.player1.username}
-                                              </a>
-                                            </div>
-                                            <div class="text-sm opacity-50">
-                                              {item.player1.rank}
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </td>
-                                      <td>
-                                        <div class="flex items-center gap-3">
-                                          <div class="avatar">
-                                            <div class="mask mask-squircle h-12 w-12">
-                                              <img
-                                                src={`https://ui-avatars.com/api/?name=${item.player2.username}&background=random`}
-                                                alt="Avatar Tailwind CSS Component"
-                                              />
-                                            </div>
-                                          </div>
-                                          <div>
-                                            <div class="font-bold">
-                                              <a
-                                                href={`/game/player/${item.player2.id}`}
-                                                class="link"
-                                              >
-                                                {item.player2.username}
-                                              </a>
-                                            </div>
-                                            <div class="text-sm opacity-50">
-                                              {item.player2.rank}
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </td>
-                                      <td>
-                                        <span class="font-semibold">
-                                          {capitalizeFirstLetter(
-                                            item.variant
-                                          ).toUpperCase()}
-                                        </span>
-                                      </td>
-                                      <td>
-                                        <span class="font-semibold">
-                                          {capitalizeFirstLetter(
-                                            item.status
-                                          ).toUpperCase()}
-                                        </span>
-                                      </td>
-                                      <td>
-                                        <span class="font-semibold">
-                                          {item.result}
-                                        </span>
-                                      </td>
-                                      {/* <th>
-                                          <a
-                                            class="btn btn-sm btn-warning btn-outline"
-                                            href={`/game/pvp/${item.id}?move=spectate`}
-                                          >
-                                            Watch Game 👀
-                                          </a>
-                                        </th> */}
-                                    </tr>
-                                  )}
-                                </For>
-                              </tbody>
-                            </table>
-                          </div>
-                        </Match>
-                      </Switch>
-                    </div>
-                  </Match>
-                </Switch>
-              </div>
-            </div>
+          <input
+            type="radio"
+            name="pvp_tabs"
+            class="tab"
+            aria-label="My Ended PvP Games"
+          />
+          <div class="tab-content bg-base-100 border-base-300 p-4 sm:p-6">
+            <Show
+              when={!loadingEnded()}
+              fallback={
+                <div class="flex justify-center py-8">
+                  <span class="loading loading-bars loading-lg"></span>
+                </div>
+              }
+            >
+              <Show
+                when={endedGames().length > 0}
+                fallback={
+                  <p class="text-center text-base-content/70 py-8">
+                    You have not completed any PvP games yet.
+                  </p>
+                }
+              >
+                <div class="overflow-x-auto">
+                  <table class="table table-zebra">
+                    <thead>
+                      <tr>
+                        <th>White</th>
+                        <th>Black</th>
+                        <th>Mode</th>
+                        <th>Result</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <For each={endedGames()}>
+                        {(game) => (
+                          <tr>
+                            <td>{game.white_player?.username ?? "Unknown"}</td>
+                            <td>{game.black_player?.username ?? "Unknown"}</td>
+                            <td class="uppercase text-xs">{game.variant}</td>
+                            <td class="font-mono font-bold">
+                              {game.result ?? "—"}
+                            </td>
+                          </tr>
+                        )}
+                      </For>
+                    </tbody>
+                  </table>
+                </div>
+              </Show>
+            </Show>
           </div>
         </div>
       </div>
 
-      {/* modal */}
-
-      <dialog id="pvp_game_lobby_modal" class="modal">
+      <dialog ref={createDialogRef} class="modal">
         <div class="modal-box">
-          <form method="dialog">
-            <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">
-              X
-            </button>
-          </form>
-
-          <h3 class="text-lg font-bold">Create A New Game</h3>
-
-          <form onSubmit={createNewGame}>
-            <fieldset class="fieldset w-full mt-8 mb-4">
-              <label class="label">Game Variant</label>
+          <h2 class="font-bold text-lg mb-4">Create PvP Game</h2>
+          <form onSubmit={handleCreateGame} class="flex flex-col gap-4">
+            <div class="form-control">
+              <label class="label" for="pvp-variant">
+                <span class="label-text">Game Type</span>
+              </label>
               <select
-                name="variant"
-                class="select w-full"
-                onInput={(e) => handleChange(e, setVariant)}
+                id="pvp-variant"
+                class="select select-bordered w-full"
+                value={variant()}
+                onChange={(e) =>
+                  setVariant(e.currentTarget.value as GameVariant)
+                }
               >
-                <option value="ranked" selected>
-                  Ranked
-                </option>
-                <option value="standard">Standard</option>
+                <option value="standard">Standard (Casual)</option>
+                <option value="ranked">Ranked (Elo Rated)</option>
               </select>
+            </div>
 
-              <button type="submit" class="btn btn-success w-full mt-4">
-                Create
+            <div class="form-control">
+              <label class="label" for="pvp-time-control">
+                <span class="label-text">Time Control</span>
+              </label>
+              <select
+                id="pvp-time-control"
+                class="select select-bordered w-full"
+                value={timeControlIdx()}
+                onChange={(e) =>
+                  setTimeControlIdx(Number(e.currentTarget.value))
+                }
+              >
+                <For each={TIME_CONTROLS}>
+                  {(tc, idx) => <option value={idx()}>{tc.label}</option>}
+                </For>
+              </select>
+            </div>
+
+            <div class="form-control">
+              <label class="label" for="pvp-color">
+                <span class="label-text">Play As</span>
+              </label>
+              <select
+                id="pvp-color"
+                class="select select-bordered w-full"
+                value={colorPreference()}
+                onChange={(e) =>
+                  setColorPreference(e.currentTarget.value as ColorPreference)
+                }
+              >
+                <option value="white">White</option>
+                <option value="black">Black</option>
+                <option value="random">Random</option>
+              </select>
+            </div>
+
+            <div class="modal-action">
+              <button
+                type="button"
+                class="btn btn-ghost"
+                onClick={() => createDialogRef?.close()}
+              >
+                Cancel
               </button>
-            </fieldset>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                disabled={creating()}
+              >
+                <Show when={!creating()} fallback={<span class="loading loading-spinner loading-sm" />}>
+                  Create Game
+                </Show>
+              </button>
+            </div>
           </form>
-
-          <p class="py-4 text-xs font-thin italic">
-            Press <strong>ESC</strong> key or click the <strong>X</strong>{" "}
-            button to close
-          </p>
         </div>
-
         <form method="dialog" class="modal-backdrop">
-          <button>close</button>
+          <button type="submit">close</button>
         </form>
       </dialog>
     </>

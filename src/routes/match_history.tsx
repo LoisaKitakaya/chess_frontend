@@ -1,195 +1,155 @@
+import { A } from "@solidjs/router";
+import { createSignal, For, onMount, Show, type Component } from "solid-js";
+import toast from "solid-toast";
+import { api } from "../lib/api/endpoints";
+import { ApiError } from "../lib/api/http";
+import LoadingComponent from "../lib/components/loading";
 import SEO from "../lib/components/seo";
-import { client2 } from "../lib/api/client";
-import { ALL_ENDED_GAMES } from "../lib/api/queries";
-import { capitalizeFirstLetter } from "../lib/utils/string_methods";
-import { createEffect, createSignal, Switch, Match, For } from "solid-js";
+import type { GameSummary } from "../lib/types/api";
+import {
+  buildAvatarUrl,
+  formatTimeControl,
+} from "../lib/utils/string_methods";
 
-const MatchHistory = () => {
-  const [data, setData] = createSignal([]);
-  const [loading, setLoading] = createSignal(false);
+const MatchHistory: Component = () => {
+  const [games, setGames] = createSignal<GameSummary[]>([]);
+  const [loading, setLoading] = createSignal(true);
+  const [error, setError] = createSignal<string | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
-
+  onMount(async () => {
     try {
-      const res = await client2.request(ALL_ENDED_GAMES);
-
-      // @ts-ignore
-      if (res.endedGames) {
-        // @ts-ignore
-        setData(res.endedGames);
-      }
-    } catch (error) {
-      console.error(
-        error.message || "Could not complete request. Something went wrong!"
-      );
+      const data = await api.games.listEndedGlobal();
+      setGames(data);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof ApiError ? err.message : "Failed to load match history.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
-  };
-
-  createEffect(() => {
-    fetchData();
   });
 
   return (
     <>
       <SEO title="Match History" />
 
-      <Switch>
-        <Match when={loading() === true}>
-          <div class="py-4 px-16">
-            <div class="navbar bg-base-200 shadow-xl rounded-2xl px-4 mb-8 mt-4">
-              <div class="navbar-start">
-                <span class="text-3xl font-semibold">Match History 📜</span>
-              </div>
-              {/* <div class="navbar-end">
-                <button onClick={showModal} class="btn btn-sm btn-accent">
-                  New Game
-                </button>
-              </div> */}
-            </div>
+      <div class="py-4 px-4 sm:px-8 lg:px-16 max-w-6xl mx-auto">
+        <div class="navbar bg-base-200 shadow-lg rounded-2xl px-4 mb-6">
+          <h1 class="text-2xl sm:text-3xl font-semibold">Match History 📜</h1>
+        </div>
 
-            <div class="card bg-base-200 shadow-xl rounded-2xl">
-              <div class="card-body">
-                <div class="flex flex-col justify-center items-center min-h-96">
-                  <span class="loading loading-bars loading-xl"></span>
-                  <span class="text-center text-xs font-semibold">
-                    Loading...
-                  </span>
+        <Show when={!loading()} fallback={<LoadingComponent />}>
+          <Show
+            when={!error()}
+            fallback={<div class="alert alert-error">{error()}</div>}
+          >
+            <Show
+              when={games().length > 0}
+              fallback={
+                <div class="card bg-base-200 p-8 text-center">
+                  <p class="text-base-content/70">No completed games yet.</p>
                 </div>
-              </div>
-            </div>
-          </div>
-        </Match>
-        <Match when={loading() === false && data()}>
-          <div class="py-4 px-16">
-            <div class="navbar bg-base-200 shadow-xl rounded-2xl px-4 mb-8 mt-4">
-              <div class="navbar-start">
-                <span class="text-3xl font-semibold">Match History 📜</span>
-              </div>
-              {/* <div class="navbar-end">
-                <button onClick={showModal} class="btn btn-sm btn-accent">
-                  New Game
-                </button>
-              </div> */}
-            </div>
-
-            <div class="card bg-base-200 w-full shadow-xl rounded-2xl">
-              <div class="card-body">
-                <div class="overflow-x-auto min-h-96">
-                  <table class="table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Player 1</th>
-                        <th>Player 2</th>
-                        <th>Game Variant</th>
-                        <th>Game Status</th>
-                        <th>Game Result</th>
-                        {/* <th></th> */}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <For each={data()}>
-                        {(item, index) => (
-                          <tr>
-                            <th>{index() + 1}</th>
-                            <td>
-                              <div class="flex items-center gap-3">
-                                <div class="avatar">
-                                  <div class="mask mask-squircle h-12 w-12">
-                                    <img
-                                      src={`https://ui-avatars.com/api/?name=${item.player1.username}&background=random`}
-                                      alt="Avatar Tailwind CSS Component"
-                                    />
-                                  </div>
-                                </div>
-                                <div>
-                                  <div class="font-bold">
-                                    <a
-                                      href={`/game/player/${item.player1.id}`}
-                                      class="link"
-                                    >
-                                      {item.player1.username}
-                                    </a>
-                                  </div>
-                                  <div class="text-sm opacity-50">
-                                    {item.player1.rank}
-                                  </div>
-                                </div>
-                              </div>
-                            </td>
-                            <td>
-                              <Switch>
-                                <Match when={!item.player2}>
-                                  <span class="font-light badge badge-neutral">
-                                    Waiting for P2
+              }
+            >
+              <div class="overflow-x-auto bg-base-200 rounded-2xl shadow-lg">
+                <table class="table table-zebra">
+                  <thead>
+                    <tr>
+                      <th>White</th>
+                      <th>Black</th>
+                      <th>Mode</th>
+                      <th>Time</th>
+                      <th>Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <For each={games()}>
+                      {(game) => (
+                        <tr>
+                          <td>
+                            <Show
+                              when={game.white_player}
+                              fallback={
+                                <span class="badge badge-neutral">
+                                  {game.is_ai ? `Stockfish L${game.ai_level ?? 3}` : "Unknown"}
+                                </span>
+                              }
+                            >
+                              {(white) => (
+                                <A
+                                  href={`/game/player/${white().id}`}
+                                  class="flex items-center gap-2 hover:link"
+                                >
+                                  <img
+                                    src={buildAvatarUrl(white().username)}
+                                    alt={`${white().username} avatar`}
+                                    class="w-8 h-8 rounded-full"
+                                  />
+                                  <span class="font-medium">
+                                    {white().username}
                                   </span>
-                                </Match>
-                                <Match when={item.player2}>
-                                  <div class="flex items-center gap-3">
-                                    <div class="avatar">
-                                      <div class="mask mask-squircle h-12 w-12">
-                                        <img
-                                          src={`https://ui-avatars.com/api/?name=${item.player2.username}&background=random`}
-                                          alt="Avatar Tailwind CSS Component"
-                                        />
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <div class="font-bold">
-                                        <a
-                                          href={`/game/player/${item.player2.id}`}
-                                          class="link"
-                                        >
-                                          {item.player2.username}
-                                        </a>
-                                      </div>
-                                      <div class="text-sm opacity-50">
-                                        {item.player2.rank}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </Match>
-                              </Switch>
-                            </td>
-                            <td>
-                              <span class="font-semibold">
-                                {capitalizeFirstLetter(
-                                  item.variant
-                                ).toUpperCase()}
+                                </A>
+                              )}
+                            </Show>
+                          </td>
+                          <td>
+                            <Show
+                              when={game.black_player}
+                              fallback={
+                                <span class="badge badge-neutral">
+                                  {game.is_ai ? `Stockfish L${game.ai_level ?? 3}` : "Unknown"}
+                                </span>
+                              }
+                            >
+                              {(black) => (
+                                <A
+                                  href={`/game/player/${black().id}`}
+                                  class="flex items-center gap-2 hover:link"
+                                >
+                                  <img
+                                    src={buildAvatarUrl(black().username)}
+                                    alt={`${black().username} avatar`}
+                                    class="w-8 h-8 rounded-full"
+                                  />
+                                  <span class="font-medium">
+                                    {black().username}
+                                  </span>
+                                </A>
+                              )}
+                            </Show>
+                          </td>
+                          <td>
+                            <span class="badge badge-outline uppercase text-xs">
+                              {game.variant}
+                            </span>
+                          </td>
+                          <td class="font-mono text-sm">
+                            {formatTimeControl(
+                              game.time_control_initial_ms,
+                              game.time_control_increment_ms
+                            )}
+                          </td>
+                          <td>
+                            <span class="badge badge-primary font-mono">
+                              {game.result ?? "—"}
+                            </span>
+                            <Show when={game.termination_reason}>
+                              <span class="text-xs text-base-content/60 ml-2">
+                                {game.termination_reason}
                               </span>
-                            </td>
-                            <td>
-                              <span class="font-semibold">
-                                {capitalizeFirstLetter(
-                                  item.status
-                                ).toUpperCase()}
-                              </span>
-                            </td>
-                            <td>
-                              <span class="font-semibold">{item.result}</span>
-                            </td>
-                            {/* <th>
-                              <a
-                                class="btn btn-sm btn-ghost"
-                                href={`/game/pvp/${item.id}?move=results`}
-                              >
-                                View ➡
-                              </a>
-                            </th> */}
-                          </tr>
-                        )}
-                      </For>
-                    </tbody>
-                  </table>
-                </div>
+                            </Show>
+                          </td>
+                        </tr>
+                      )}
+                    </For>
+                  </tbody>
+                </table>
               </div>
-            </div>
-          </div>
-        </Match>
-      </Switch>
+            </Show>
+          </Show>
+        </Show>
+      </div>
     </>
   );
 };

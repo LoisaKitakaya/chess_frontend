@@ -1,121 +1,125 @@
+import { A, useNavigate } from "@solidjs/router";
+import { createSignal, Show, type Component } from "solid-js";
 import toast from "solid-toast";
+import { api } from "../lib/api/endpoints";
+import { ApiError } from "../lib/api/http";
 import SEO from "../lib/components/seo";
-import { client } from "../lib/api/client";
-import { useNavigate } from "@solidjs/router";
-import { CREATE_USER } from "../lib/api/mutations";
-import { createSignal, Match, Switch } from "solid-js";
+import { login } from "../lib/store/authStore";
 
-const SignUp = () => {
+const SignUp: Component = () => {
   const [username, setUsername] = createSignal("");
   const [password, setPassword] = createSignal("");
   const [confirmPassword, setConfirmPassword] = createSignal("");
-
   const [loading, setLoading] = createSignal(false);
-
   const navigate = useNavigate();
 
-  const handelInputChange = (e: Event, setter: any) => {
-    const value = (e.target as HTMLSelectElement).value;
-
-    setter(value);
-  };
-
-  const handleSubmit = async (e: Event) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
+    const trimmedUsername = username().trim();
+    if (!trimmedUsername || !password() || !confirmPassword()) {
+      toast.error("All fields are required.");
+      return;
+    }
+    if (password().length < 8) {
+      toast.error("Password must be at least 8 characters long.");
+      return;
+    }
+    if (password() !== confirmPassword()) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+
     setLoading(true);
-
     try {
-      if (username() === "" || password() === "" || confirmPassword() === "") {
-        toast.error("Empty fields are not allowed.");
-      } else {
-        const variables = {
-          username: username(),
-          password: password(),
-          confirm_password: confirmPassword(),
-        };
-
-        const data = await client.request(CREATE_USER, variables);
-
-        // @ts-ignore
-        if (data.createUser.success === false) {
-          // @ts-ignore
-          toast.error(data.createUser.message);
-        } else {
-          // @ts-ignore
-          toast.success(data.createUser.message);
-
-          navigate("/auth/signin");
-        }
-      }
-    } catch (error) {
-      toast.error(
-        error.message || "Could not complete request. Something went wrong!"
-      );
+      const data = await api.auth.register({
+        username: trimmedUsername,
+        password: password(),
+        confirm_password: confirmPassword(),
+      });
+      login(data.access_token, data.user);
+      toast.success(`Account created! Welcome, ${data.user.username}.`);
+      navigate("/auth/profile", { replace: true });
+    } catch (error: unknown) {
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : "Could not create account. Please try again.";
+      toast.error(message);
     } finally {
-      setUsername("");
-      setPassword("");
-      setConfirmPassword("");
-
       setLoading(false);
     }
   };
 
   return (
     <>
-      <SEO title="SIGN UP" />
+      <SEO title="Sign Up" />
 
-      <div class="hero min-h-screen">
-        <div class="hero-content flex-col lg:flex-row-reverse">
-          <div class="card bg-base-200 w-full max-w-sm shrink-0 shadow-2xl">
-            <div class="card-body">
-              <form onSubmit={handleSubmit}>
-                <fieldset class="fieldset">
-                  <label class="label">Username</label>
-                  <input
-                    type="text"
-                    class="input"
-                    name="username"
-                    value={username()}
-                    placeholder="Username"
-                    onInput={(e) => handelInputChange(e, setUsername)}
-                  />
-                  <label class="label">Password</label>
-                  <input
-                    type="password"
-                    class="input"
-                    name="password"
-                    value={password()}
-                    placeholder="Password"
-                    onInput={(e) => handelInputChange(e, setPassword)}
-                  />
-                  <label class="label">Confirm Password</label>
-                  <input
-                    type="password"
-                    class="input"
-                    name="confirmPassword"
-                    value={confirmPassword()}
-                    placeholder="Confirm password"
-                    onInput={(e) => handelInputChange(e, setConfirmPassword)}
-                  />
-                  <div>
-                    <a class="link link-hover" href="/auth/signin">
-                      Sign in to existing account
-                    </a>
-                  </div>
-                  <button type="submit" class="btn btn-success mt-4">
-                    <Switch>
-                      <Match when={loading() === true}>
-                        <span class="loading loading-bars loading-md"></span>
-                      </Match>
-                      <Match when={loading() === false}>
-                        Create New Account
-                      </Match>
-                    </Switch>
-                  </button>
-                </fieldset>
-              </form>
-            </div>
+      <div class="hero min-h-[85vh] px-4">
+        <div class="card bg-base-200 w-full max-w-sm shrink-0 shadow-2xl">
+          <div class="card-body">
+            <h1 class="text-2xl font-bold mb-2">Create Account</h1>
+            <form onSubmit={handleSubmit}>
+              <fieldset class="fieldset gap-2">
+                <label class="label" for="signup-username">
+                  Username
+                </label>
+                <input
+                  id="signup-username"
+                  type="text"
+                  class="input w-full"
+                  name="username"
+                  autocomplete="username"
+                  value={username()}
+                  placeholder="3-32 letters, numbers, _ . -"
+                  onInput={(e) => setUsername(e.currentTarget.value)}
+                />
+
+                <label class="label" for="signup-password">
+                  Password
+                </label>
+                <input
+                  id="signup-password"
+                  type="password"
+                  class="input w-full"
+                  name="password"
+                  autocomplete="new-password"
+                  value={password()}
+                  placeholder="Minimum 8 characters"
+                  onInput={(e) => setPassword(e.currentTarget.value)}
+                />
+
+                <label class="label" for="signup-confirm-password">
+                  Confirm Password
+                </label>
+                <input
+                  id="signup-confirm-password"
+                  type="password"
+                  class="input w-full"
+                  name="confirmPassword"
+                  autocomplete="new-password"
+                  value={confirmPassword()}
+                  placeholder="Repeat password"
+                  onInput={(e) => setConfirmPassword(e.currentTarget.value)}
+                />
+
+                <div class="mt-1">
+                  <A class="link link-hover text-sm" href="/auth/signin">
+                    Sign in to existing account
+                  </A>
+                </div>
+
+                <button
+                  type="submit"
+                  class="btn btn-success mt-4 w-full"
+                  disabled={loading()}
+                >
+                  <Show when={!loading()} fallback={<span class="loading loading-bars loading-md" />}>
+                    Create New Account
+                  </Show>
+                </button>
+              </fieldset>
+            </form>
           </div>
         </div>
       </div>

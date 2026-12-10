@@ -1,159 +1,119 @@
-import SEO from "../lib/components/seo";
-import { client2 } from "../lib/api/client";
-import { LEADERBOARD } from "../lib/api/queries";
+import { A } from "@solidjs/router";
+import { createSignal, For, onMount, Show, type Component } from "solid-js";
+import toast from "solid-toast";
+import { api } from "../lib/api/endpoints";
+import { ApiError } from "../lib/api/http";
 import LoadingComponent from "../lib/components/loading";
-import { createEffect, createSignal, For, Match, Switch } from "solid-js";
+import SEO from "../lib/components/seo";
+import type { UserSummary } from "../lib/types/api";
+import { buildAvatarUrl } from "../lib/utils/string_methods";
 
-const Leaderboard = () => {
-  const [data, setData] = createSignal([]);
-  const [loading, setLoading] = createSignal(false);
+const Leaderboard: Component = () => {
+  const [players, setPlayers] = createSignal<UserSummary[]>([]);
+  const [loading, setLoading] = createSignal(true);
+  const [error, setError] = createSignal<string | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
-
+  onMount(async () => {
     try {
-      const res = await client2.request(LEADERBOARD);
-
-      // @ts-ignore
-      if (res.users) {
-        // @ts-ignore
-        setData(res.users);
-      }
-    } catch (error) {
-      console.error(
-        error.message || "Could not complete request. Something went wrong!"
-      );
+      const data = await api.users.leaderboard();
+      setPlayers(data);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof ApiError ? err.message : "Failed to load leaderboard.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
-  };
-
-  createEffect(() => {
-    fetchData();
   });
 
   return (
     <>
       <SEO title="Leaderboard" />
 
-      <Switch>
-        <Match when={loading() === true}>
-          <div class="py-4 px-16">
-            <div class="navbar bg-base-200 shadow-xl rounded-2xl px-4 mb-8 mt-4">
-              <div class="navbar-start">
-                <span class="text-3xl font-semibold">Leaderboard 🗿</span>
-              </div>
-              {/* <div class="navbar-end">
-                <button onClick={showModal} class="btn btn-sm btn-accent">
-                  New Game
-                </button>
-              </div> */}
-            </div>
+      <div class="py-4 px-4 sm:px-8 lg:px-16 max-w-6xl mx-auto">
+        <div class="navbar bg-base-200 shadow-lg rounded-2xl px-4 mb-6">
+          <h1 class="text-2xl sm:text-3xl font-semibold">Leaderboard 🏆</h1>
+        </div>
 
-            <div class="card bg-base-200 shadow-xl rounded-2xl">
-              <div class="card-body">
-                <div class="flex flex-col justify-center items-center min-h-96">
-                  <span class="loading loading-bars loading-xl"></span>
-                  <span class="text-center text-xs font-semibold">
-                    Loading...
-                  </span>
+        <Show when={!loading()} fallback={<LoadingComponent />}>
+          <Show
+            when={!error()}
+            fallback={<div class="alert alert-error">{error()}</div>}
+          >
+            <Show
+              when={players().length > 0}
+              fallback={
+                <div class="card bg-base-200 p-8 text-center">
+                  <p class="text-base-content/70">No players registered yet.</p>
                 </div>
-              </div>
-            </div>
-          </div>
-          <LoadingComponent />
-        </Match>
-        <Match when={loading() === false && data()}>
-          <div class="py-4 px-16">
-            <div class="navbar bg-base-200 shadow-xl rounded-2xl px-4 mb-8 mt-4">
-              <div class="navbar-start">
-                <span class="text-3xl font-semibold">Leaderboard 🗿</span>
-              </div>
-              {/* <div class="navbar-end">
-                <button onClick={showModal} class="btn btn-sm btn-accent">
-                  New Game
-                </button>
-              </div> */}
-            </div>
-
-            <div class="card bg-base-200 w-full shadow-xl rounded-2xl">
-              <div class="card-body">
-                <div class="overflow-x-auto min-h-96">
-                  <table class="table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Player</th>
-                        <th>Elo Rating</th>
-                        <th>Wins</th>
-                        <th>Draws</th>
-                        <th>Losses</th>
-                        {/* <th></th> */}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <For each={data()}>
-                        {(item, index) => (
-                          <tr>
-                            <th>{index() + 1}</th>
-                            <td>
-                              <div class="flex items-center gap-3">
-                                <div class="avatar">
-                                  <div class="mask mask-squircle h-12 w-12">
-                                    <img
-                                      src={`https://ui-avatars.com/api/?name=${item?.username}&background=random`}
-                                      alt="Avatar Tailwind CSS Component"
-                                    />
-                                  </div>
-                                </div>
-                                <div>
-                                  <div class="font-bold">
-                                    <a
-                                      href={`/game/player/${item.id}`}
-                                      class="link"
-                                    >
-                                      {item?.username}
-                                    </a>
-                                  </div>
-                                  <div class="text-sm opacity-50">
-                                    {item.rank}
-                                  </div>
+              }
+            >
+              <div class="overflow-x-auto bg-base-200 rounded-2xl shadow-lg">
+                <table class="table table-zebra">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Player</th>
+                      <th>Rank</th>
+                      <th>Elo</th>
+                      <th>W / D / L</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <For each={players()}>
+                      {(player, idx) => (
+                        <tr>
+                          <td class="font-bold">{idx() + 1}</td>
+                          <td>
+                            <A
+                              href={`/game/player/${player.id}`}
+                              class="flex items-center gap-3 hover:link"
+                            >
+                              <div class="avatar">
+                                <div class="mask mask-squircle h-10 w-10">
+                                  <img
+                                    src={buildAvatarUrl(player.username)}
+                                    alt={`${player.username} avatar`}
+                                  />
                                 </div>
                               </div>
-                            </td>
-                            <td>
                               <span class="font-semibold">
-                                {item.elo.toLocaleString("en-US")}
+                                {player.username}
                               </span>
-                            </td>
-                            <td>
-                              <span class="font-semibold">{item.wins}</span>
-                            </td>
-                            <td>
-                              <span class="font-semibold">{item.draws}</span>
-                            </td>
-                            <td>
-                              <span class="font-semibold">{item.losses}</span>
-                            </td>
-                            {/* <th>
-                              <a
-                                class="btn btn-sm btn-ghost"
-                                href={`/game/player/${item.id}`}
-                              >
-                                View ➡
-                              </a>
-                            </th> */}
-                          </tr>
-                        )}
-                      </For>
-                    </tbody>
-                  </table>
-                </div>
+                            </A>
+                          </td>
+                          <td>
+                            <span class="badge badge-secondary badge-sm">
+                              {player.rank}
+                            </span>
+                          </td>
+                          <td class="font-mono font-bold">
+                            {player.elo.toLocaleString("en-US")}
+                          </td>
+                          <td class="text-sm">
+                            <span class="text-success font-semibold">
+                              {player.wins}
+                            </span>
+                            {" / "}
+                            <span class="text-warning font-semibold">
+                              {player.draws}
+                            </span>
+                            {" / "}
+                            <span class="text-error font-semibold">
+                              {player.losses}
+                            </span>
+                          </td>
+                        </tr>
+                      )}
+                    </For>
+                  </tbody>
+                </table>
               </div>
-            </div>
-          </div>
-        </Match>
-      </Switch>
+            </Show>
+          </Show>
+        </Show>
+      </div>
     </>
   );
 };

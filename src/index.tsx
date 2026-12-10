@@ -14,6 +14,7 @@ if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
 }
 
 import App from "./App";
+import { GuestOnlyRoute, ProtectedRoute } from "./lib/components/RouteGuards";
 import Home from "./routes/home";
 import Login from "./routes/login";
 import SignUp from "./routes/signup";
@@ -25,22 +26,73 @@ import ComputerLobby from "./routes/computer_lobby";
 import MatchHistory from "./routes/match_history";
 import PVPGame from "./routes/games/pvp_game";
 import VsComputerGame from "./routes/games/vs_computer_game";
+import NotFound from "./routes/not_found";
 
 render(
   () => (
     <MetaProvider>
       <Router root={App}>
         <Route path="/" component={Home} />
-        <Route path="/auth/signin" component={Login} />
-        <Route path="/auth/signup" component={SignUp} />
-        <Route path="/auth/profile" component={Profile} />
+        <Route
+          path="/auth/signin"
+          component={() => (
+            <GuestOnlyRoute>
+              <Login />
+            </GuestOnlyRoute>
+          )}
+        />
+        <Route
+          path="/auth/signup"
+          component={() => (
+            <GuestOnlyRoute>
+              <SignUp />
+            </GuestOnlyRoute>
+          )}
+        />
+        <Route
+          path="/auth/profile"
+          component={() => (
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          )}
+        />
         <Route path="/game/leaderboard" component={Leaderboard} />
         <Route path="/game/history" component={MatchHistory} />
         <Route path="/game/player/:id" component={Player} />
-        <Route path="/game/pvp" component={PVPLobby} />
-        <Route path="/game/pvcomputer" component={ComputerLobby} />
-        <Route path="/game/pvp/:id" component={PVPGame} />
-        <Route path="/game/pvcomputer/:id" component={VsComputerGame} />
+        <Route
+          path="/game/pvp"
+          component={() => (
+            <ProtectedRoute>
+              <PVPLobby />
+            </ProtectedRoute>
+          )}
+        />
+        <Route
+          path="/game/pvcomputer"
+          component={() => (
+            <ProtectedRoute>
+              <ComputerLobby />
+            </ProtectedRoute>
+          )}
+        />
+        <Route
+          path="/game/pvp/:id"
+          component={() => (
+            <ProtectedRoute>
+              <PVPGame />
+            </ProtectedRoute>
+          )}
+        />
+        <Route
+          path="/game/pvcomputer/:id"
+          component={() => (
+            <ProtectedRoute>
+              <VsComputerGame />
+            </ProtectedRoute>
+          )}
+        />
+        <Route path="*404" component={NotFound} />
       </Router>
     </MetaProvider>
   ),
