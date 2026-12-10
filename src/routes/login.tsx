@@ -10,7 +10,26 @@ const Login: Component = () => {
   const [username, setUsername] = createSignal("");
   const [password, setPassword] = createSignal("");
   const [loading, setLoading] = createSignal(false);
+  const [guestLoading, setGuestLoading] = createSignal(false);
   const navigate = useNavigate();
+
+  const handleGuestPlay = async () => {
+    setGuestLoading(true);
+    try {
+      const data = await api.auth.guest();
+      login(data.access_token, data.user);
+      toast.success(`Playing as ${data.user.username}`);
+      navigate("/", { replace: true });
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : "Could not start guest session."
+      );
+    } finally {
+      setGuestLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
@@ -88,7 +107,7 @@ const Login: Component = () => {
                 <button
                   type="submit"
                   class="btn btn-success mt-4 w-full"
-                  disabled={loading()}
+                  disabled={loading() || guestLoading()}
                 >
                   <Show when={!loading()} fallback={<span class="loading loading-bars loading-md" />}>
                     Login
@@ -96,6 +115,22 @@ const Login: Component = () => {
                 </button>
               </fieldset>
             </form>
+
+            <div class="divider text-xs my-2">OR</div>
+
+            <button
+              type="button"
+              class="btn btn-outline btn-sm w-full"
+              disabled={loading() || guestLoading()}
+              onClick={() => void handleGuestPlay()}
+            >
+              <Show
+                when={!guestLoading()}
+                fallback={<span class="loading loading-spinner loading-sm" />}
+              >
+                Continue as Guest (Instant Play)
+              </Show>
+            </button>
           </div>
         </div>
       </div>

@@ -61,6 +61,7 @@ const MatchHistory: Component = () => {
                       <th>Mode</th>
                       <th>Time</th>
                       <th>Result</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -139,6 +140,14 @@ const MatchHistory: Component = () => {
                                 {game.termination_reason}
                               </span>
                             </Show>
+                          </td>
+                          <td>
+                            <A
+                              href={`/game/replay/${game.id}`}
+                              class="btn btn-xs btn-outline btn-primary"
+                            >
+                              Replay 🎞️
+                            </A>
                           </td>
                         </tr>
                       )}

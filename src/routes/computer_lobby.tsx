@@ -257,6 +257,7 @@ const ComputerLobby: Component = () => {
                         <th>Black</th>
                         <th>Difficulty</th>
                         <th>Result</th>
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -274,6 +275,14 @@ const ComputerLobby: Component = () => {
                             <td>Level {game.ai_level ?? 3}</td>
                             <td class="font-mono font-bold">
                               {game.result ?? "—"}
+                            </td>
+                            <td>
+                              <A
+                                href={`/game/replay/${game.id}`}
+                                class="btn btn-xs btn-outline btn-primary"
+                              >
+                                Replay 🎞️
+                              </A>
                             </td>
                           </tr>
                         )}

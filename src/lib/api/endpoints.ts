@@ -17,6 +17,16 @@ export const api = {
         method: "POST",
         body: payload,
       }),
+    guest: () =>
+      apiRequest<AuthTokenResponse>("/api/v1/auth/guest", {
+        method: "POST",
+      }),
+    upgradeGuest: (payload: RegisterPayload) =>
+      apiRequest<AuthTokenResponse>("/api/v1/auth/upgrade", {
+        method: "POST",
+        body: payload,
+        requiresAuth: true,
+      }),
     login: (payload: LoginPayload) =>
       apiRequest<AuthTokenResponse>("/api/v1/auth/login", {
         method: "POST",

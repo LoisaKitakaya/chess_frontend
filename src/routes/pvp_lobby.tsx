@@ -3,6 +3,7 @@ import { createSignal, For, onMount, Show, type Component } from "solid-js";
 import toast from "solid-toast";
 import { api } from "../lib/api/endpoints";
 import { ApiError } from "../lib/api/http";
+import QuickPlayGrid from "../lib/components/chess/QuickPlayGrid";
 import SEO from "../lib/components/seo";
 import { auth } from "../lib/store/authStore";
 import type {
@@ -135,6 +136,10 @@ const PVPLobby: Component = () => {
               New PvP Game +
             </button>
           </div>
+        </div>
+
+        <div class="mb-6">
+          <QuickPlayGrid />
         </div>
 
         <div class="tabs tabs-lift">
@@ -301,6 +306,7 @@ const PVPLobby: Component = () => {
                         <th>Black</th>
                         <th>Mode</th>
                         <th>Result</th>
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -312,6 +318,14 @@ const PVPLobby: Component = () => {
                             <td class="uppercase text-xs">{game.variant}</td>
                             <td class="font-mono font-bold">
                               {game.result ?? "—"}
+                            </td>
+                            <td>
+                              <A
+                                href={`/game/replay/${game.id}`}
+                                class="btn btn-xs btn-outline btn-primary"
+                              >
+                                Replay 🎞️
+                              </A>
                             </td>
                           </tr>
                         )}
@@ -342,7 +356,9 @@ const PVPLobby: Component = () => {
                 }
               >
                 <option value="standard">Standard (Casual)</option>
-                <option value="ranked">Ranked (Elo Rated)</option>
+                <option value="ranked" disabled={auth.isGuest}>
+                  Ranked (Elo Rated{auth.isGuest ? " — Claim account first" : ""})
+                </option>
               </select>
             </div>
 

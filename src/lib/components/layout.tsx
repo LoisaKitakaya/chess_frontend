@@ -1,10 +1,12 @@
 import { A, useNavigate } from "@solidjs/router";
-import { Show, type Component, type JSX } from "solid-js";
+import { createSignal, Show, type Component, type JSX } from "solid-js";
 import { auth, logout } from "../store/authStore";
+import GuestUpgradeModal from "./GuestUpgradeModal";
 import AppThemes from "./themes";
 
 const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
   const navigate = useNavigate();
+  const [upgradeOpen, setUpgradeOpen] = createSignal(false);
 
   const handleLogout = () => {
     logout();
@@ -85,9 +87,20 @@ const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
             >
               <li>
                 <A class="btn btn-sm btn-success" href="/auth/profile">
-                  Profile ({auth.username ?? "Me"})
+                  {auth.isGuest ? "Guest" : "Profile"} ({auth.username ?? "Me"})
                 </A>
               </li>
+              <Show when={auth.isGuest}>
+                <li>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-warning"
+                    onClick={() => setUpgradeOpen(true)}
+                  >
+                    Claim Account ⭐
+                  </button>
+                </li>
+              </Show>
               <li>
                 <button
                   type="button"
@@ -105,6 +118,11 @@ const PageLayout: Component<{ children?: JSX.Element }> = (props) => {
           </div>
         </div>
       </div>
+
+      <GuestUpgradeModal
+        open={upgradeOpen()}
+        onClose={() => setUpgradeOpen(false)}
+      />
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { createEffect, createSignal, type Component } from "solid-js";
 
@@ -5,19 +6,35 @@ interface MarkdownRendererProps {
   markdown: string;
 }
 
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/<[^>]+>/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
 const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
-  const [htmlContent, setHtmlContent] = createSignal("");
+  const [safeHtml, setSafeHtml] = createSignal("");
 
   createEffect(() => {
-    const parsed = marked.parse(props.markdown, { async: false });
-    setHtmlContent(typeof parsed === "string" ? parsed : "");
-  });
+    const rawParsed = marked.parse(props.markdown, { async: false });
+    const rawHtml = typeof rawParsed === "string" ? rawParsed : "";
 
-  const formatHtml = (html: string): string => {
-    return html
-      .replace(/<h1>/g, '<h1 class="text-3xl font-bold my-4 border-b border-primary pb-2">')
-      .replace(/<h2>/g, '<h2 class="text-2xl font-semibold my-3 border-b border-base-300 pb-1">')
-      .replace(/<h3>/g, '<h3 class="text-xl font-semibold my-2">')
+    const styledHtml = rawHtml
+      .replace(/<h1>([\s\S]*?)<\/h1>/g, (_m, inner: string) => {
+        const id = slugifyHeading(inner);
+        return `<h1 id="${id}" class="text-3xl font-bold my-4 border-b border-primary pb-2">${inner}</h1>`;
+      })
+      .replace(/<h2>([\s\S]*?)<\/h2>/g, (_m, inner: string) => {
+        const id = slugifyHeading(inner);
+        return `<h2 id="${id}" class="text-2xl font-semibold my-3 border-b border-base-300 pb-1 scroll-mt-6">${inner}</h2>`;
+      })
+      .replace(/<h3>([\s\S]*?)<\/h3>/g, (_m, inner: string) => {
+        const id = slugifyHeading(inner);
+        return `<h3 id="${id}" class="text-xl font-semibold my-2 scroll-mt-6">${inner}</h3>`;
+      })
       .replace(/<p>/g, '<p class="leading-relaxed my-2 text-base-content/90">')
       .replace(/<ul>/g, '<ul class="list-disc pl-6 my-2 space-y-1">')
       .replace(/<ol>/g, '<ol class="list-decimal pl-6 my-2 space-y-1">')
@@ -29,10 +46,19 @@ const MarkdownRenderer: Component<MarkdownRendererProps> = (props) => {
         /<a href="(https?:\/\/[^"]+)">/g,
         '<a href="$1" class="link link-primary font-medium" target="_blank" rel="noopener noreferrer">'
       )
+      .replace(
+        /<a href="(#[^"]+)">/g,
+        '<a href="$1" class="link link-primary">'
+      )
       .replace(/<table>/g, '<table class="table table-zebra my-4">');
-  };
 
-  return <div class="max-w-none" innerHTML={formatHtml(htmlContent())} />;
+    const sanitized = DOMPurify.sanitize(styledHtml, {
+      ADD_ATTR: ["target", "rel"],
+    });
+    setSafeHtml(sanitized);
+  });
+
+  return <div class="max-w-none" innerHTML={safeHtml()} />;
 };
 
 export default MarkdownRenderer;

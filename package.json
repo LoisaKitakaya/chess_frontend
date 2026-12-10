@@ -13,6 +13,7 @@
   "license": "MIT",
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.7",
+    "@types/dompurify": "^3.2.0",
     "tailwindcss": "^4.0.7",
     "typescript": "^5.7.2",
     "vite": "^6.0.0",
@@ -22,7 +23,10 @@
     "@solidjs/meta": "^0.29.4",
     "@solidjs/router": "^0.15.3",
     "chart.js": "^4.5.0",
+    "chess.js": "^1.4.0",
+    "chessground": "^9.2.1",
     "daisyui": "^5.0.54",
+    "dompurify": "^3.5.1",
     "marked": "^16.2.1",
     "socket.io-client": "^4.8.1",
     "solid-js": "^1.9.5",

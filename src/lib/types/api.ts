@@ -3,6 +3,7 @@
 export interface UserSummary {
   id: string;
   username: string;
+  is_guest: boolean;
   elo: number;
   rank: string;
   wins: number;
@@ -51,6 +52,10 @@ export interface GameSummary {
   termination_reason: string | null;
   fen: string;
   pgn: string;
+  white_elo_before: number | null;
+  white_elo_after: number | null;
+  black_elo_before: number | null;
+  black_elo_after: number | null;
   created_at: string;
   started_at: string | null;
   ended_at: string | null;

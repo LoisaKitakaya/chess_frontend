@@ -26,6 +26,7 @@ import ComputerLobby from "./routes/computer_lobby";
 import MatchHistory from "./routes/match_history";
 import PVPGame from "./routes/games/pvp_game";
 import VsComputerGame from "./routes/games/vs_computer_game";
+import GameReplay from "./routes/games/game_replay";
 import NotFound from "./routes/not_found";
 
 render(
@@ -59,6 +60,7 @@ render(
         />
         <Route path="/game/leaderboard" component={Leaderboard} />
         <Route path="/game/history" component={MatchHistory} />
+        <Route path="/game/replay/:id" component={GameReplay} />
         <Route path="/game/player/:id" component={Player} />
         <Route
           path="/game/pvp"
