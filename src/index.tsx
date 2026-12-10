@@ -1,7 +1,8 @@
 /* @refresh reload */
-import { render } from "solid-js/web";
 import { MetaProvider } from "@solidjs/meta";
 import { Route, Router } from "@solidjs/router";
+import { lazy } from "solid-js";
+import { render } from "solid-js/web";
 
 import "./index.css";
 
@@ -16,18 +17,20 @@ if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
 import App from "./App";
 import { GuestOnlyRoute, ProtectedRoute } from "./lib/components/RouteGuards";
 import Home from "./routes/home";
-import Login from "./routes/login";
-import SignUp from "./routes/signup";
-import Profile from "./routes/profile";
-import Leaderboard from "./routes/leaderboard";
-import Player from "./routes/player";
-import PVPLobby from "./routes/pvp_lobby";
-import ComputerLobby from "./routes/computer_lobby";
-import MatchHistory from "./routes/match_history";
-import PVPGame from "./routes/games/pvp_game";
-import VsComputerGame from "./routes/games/vs_computer_game";
-import GameReplay from "./routes/games/game_replay";
-import NotFound from "./routes/not_found";
+
+// Lazy-loaded route chunks keep the initial bundle fast (defers Chart.js, Chessground, marked/DOMPurify)
+const Login = lazy(() => import("./routes/login"));
+const SignUp = lazy(() => import("./routes/signup"));
+const Profile = lazy(() => import("./routes/profile"));
+const Leaderboard = lazy(() => import("./routes/leaderboard"));
+const Player = lazy(() => import("./routes/player"));
+const PVPLobby = lazy(() => import("./routes/pvp_lobby"));
+const ComputerLobby = lazy(() => import("./routes/computer_lobby"));
+const MatchHistory = lazy(() => import("./routes/match_history"));
+const PVPGame = lazy(() => import("./routes/games/pvp_game"));
+const VsComputerGame = lazy(() => import("./routes/games/vs_computer_game"));
+const GameReplay = lazy(() => import("./routes/games/game_replay"));
+const NotFound = lazy(() => import("./routes/not_found"));
 
 render(
   () => (

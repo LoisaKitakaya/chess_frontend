@@ -1,36 +1,74 @@
-## Usage
+# Chess Master Frontend (`chess_frontend`)
 
-Those templates dependencies are maintained via [pnpm](https://pnpm.io) via `pnpm up -Lri`.
+Modern **SolidJS 1.9 + TypeScript (strict) + Tailwind CSS v4 + DaisyUI v5** single-page application for **Chess Master**, featuring **Chessground**, **chess.js**, **Socket.IO**, **Chart.js** analytics, and **DOMPurify**-sanitized tutorials.
 
-This is the reason you see a `pnpm-lock.yaml`. That being said, any package manager will work. This file can be safely be removed once you clone a template.
+## Features
+
+- **Quick-Play Pairing & Guest Mode:** Lichess-style time control grid (`1+0`, `2+1`, `3+0`, `3+2`, `5+0`, `10+0`, `15+10`, instant Stockfish, and 1-click Play-a-Friend invite link) with instant guest sessions and 1-click account claiming.
+- **Interactive Chess Arena:** Drag-and-drop and click-to-move via `chessground`, legal destination dots via `chess.js`, pawn promotion picker, live server-synced clocks with sub-20s tenths, captured pieces & material diff, interactive move list with keyboard `←`/`→` scrubbing, Web Audio move/capture/check/castle/game-over cues, draw/resign/abort/rematch controls, and live PvP chat.
+- **Public PGN Game Replay (`/game/replay/:id`):** Step through any finished match with keyboard controls, Auto-Play, Flip Board, Elo delta breakdown, and Copy FEN / PGN.
+- **Analytics & Theming:** Player stat cards + Chart.js visualizations (Pie, Bar, PolarArea) and 35 DaisyUI v5 themes.
+- **Performance & Resilience:** Route-level `lazy()` code splitting, `<AppErrorBoundary>`, Vitest unit tests, and a hardened multi-stage non-root Nginx `Dockerfile`.
+
+---
+
+## Running Locally
+
+### Prerequisites
+- Node.js `24+` and `pnpm` `12+`
+- Backend running on `http://localhost:8000` (from parent folder: `docker compose up --build -d`)
+
+### Start Frontend Dev Server
 
 ```bash
-$ npm install # or pnpm install or yarn install
+cd chess_frontend
+cp .env.example .env
+pnpm install
+pnpm dev
 ```
 
-### Learn more on the [Solid Website](https://solidjs.com) and come chat with us on our [Discord](https://discord.com/invite/solidjs)
+Open **http://localhost:3000** in your browser.
 
-## Available Scripts
+### Run Full Stack in Docker (Including Containerized Frontend)
 
-In the project directory, you can run:
+From the parent workspace directory (`chess_master/`):
 
-### `npm run dev` or `npm start`
+```bash
+docker compose --profile full up --build -d
+```
 
-Runs the app in the development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- Frontend (Nginx container): **http://localhost:3000**
+- Backend (FastAPI + Socket.IO + Stockfish): **http://localhost:8000**
 
-The page will reload if you make edits.<br>
+---
 
-### `npm run build`
+## Environment Variables
 
-Builds the app for production to the `dist` folder.<br>
-It correctly bundles Solid in production mode and optimizes the build for the best performance.
+See `.env.example`:
 
-The build is minified and the filenames include the hashes.<br>
-Your app is ready to be deployed!
+| Variable | Default | Description |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:8000` | Base URL for REST `/api/v1` requests |
+| `VITE_SOCKET_URL` | `http://localhost:8000` | Base URL for Socket.IO WebSocket connections |
 
-## Deployment
+> **Note:** Vite embeds `VITE_*` variables at **build time**. When building the Docker image for production, pass them via `--build-arg VITE_API_URL=... --build-arg VITE_SOCKET_URL=...`.
 
-You can deploy the `dist` folder to any static host provider (netlify, surge, now, etc.)
+---
 
-## This project was created with the [Solid CLI](https://github.com/solidjs-community/solid-cli)
+## Scripts & Verification
+
+```bash
+pnpm dev        # Start Vite dev server on port 3000
+pnpm typecheck  # Strict TypeScript check (tsc --noEmit)
+pnpm test       # Run Vitest unit tests
+pnpm build      # Build production bundle into dist/
+pnpm serve      # Preview production build locally
+```
+
+---
+
+## Detailed Documentation
+
+- [docs/architecture.md](docs/architecture.md) — Routing, lazy splitting, stores, REST client, and Socket.IO lifecycle.
+- [docs/chess-ui-and-state.md](docs/chess-ui-and-state.md) — Chessground + `chess.js` wrapper, clocks, move history scrubbing, replay viewer, and Web Audio cues.
+- [docs/testing-and-deployment.md](docs/testing-and-deployment.md) — Vitest unit tests, Nginx Dockerfile, Vercel/Cloudflare deployment, and CI.
